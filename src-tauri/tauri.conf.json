@@ -1,0 +1,32 @@
+{
+  "productName": "StillRead",
+  "version": "1.0.0",
+  "identifier": "com.stillread.app",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "dmg",
+    "icon": ["icons/icon.png", "icons/icon.icns"],
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    },
+    "resources": [
+      "resources/stillread-backend"
+    ]
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "StillRead",
+        "width": 1200,
+        "height": 800,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  }
+}

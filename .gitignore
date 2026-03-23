@@ -1,0 +1,29 @@
+# Node
+node_modules/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# PyInstaller build artifacts
+backend/build/
+backend/dist/
+backend/__pycache__/
+backend/*.spec
+
+# Sidecar binaries & resources (large, built locally)
+src-tauri/binaries/
+src-tauri/resources/stillread-backend/
+src-tauri/resources/flashread-backend/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+*.pyc
