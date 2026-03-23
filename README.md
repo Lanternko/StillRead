@@ -1,8 +1,10 @@
 # StillRead
 
-找不到好用的免費 TTS 閱讀工具——大部分都是套了一個 OpenAI 的皮，然後請你訂閱解鎖進階功能😥。只好自己做一個。
+找不到好用的免費 TTS 閱讀工具：
 
-Still，寧靜止水的美術風格、專為閱讀學術論文設計。上傳 PDF，幫你念出來。
+大部分都是套了一個 OpenAI 的皮，然後請你訂閱解鎖進階功能，只好自己做一個😥。
+
+Still，寧靜止水的美術風格、提升閱讀論文的速度。上傳 PDF，幫你念出來。
 
 ![Platform: macOS](https://img.shields.io/badge/platform-macOS-blue)
 ![Version: 1.0](https://img.shields.io/badge/version-1.0-green)
@@ -14,8 +16,8 @@ Still，寧靜止水的美術風格、專為閱讀學術論文設計。上傳 PD
 
 ## 功能
 
-- **免費語音模型 Kokoro**，可調倍速，不需要 API Key
-- **OpenAI TTS** 選項，需自備 Key
+- **免費語音模型 Kokoro**，可調倍速！
+  - **OpenAI TTS** 可選（需自備 Key）
 - **章節跳轉**，自動辨識標題結構，左欄快速導覽
 - **Bionic Reading**，加粗每個單詞前半部，ADHD 友善，加快閱讀速度
 - **自動忽略**括號、網址、表格、References 等干擾內容
@@ -27,11 +29,13 @@ Still，寧靜止水的美術風格、專為閱讀學術論文設計。上傳 PD
 
 下載最新 `.dmg`，拖入 Applications，開啟即用。
 
-首次使用 OpenAI TTS 需在右上角設定 API Key，Kokoro 無需任何設定。
+首次使用 OpenAI 語音 需在右上角設定 API Key，預設的 Kokoro 語音無需任何設定。
+
+目前的安裝僅限 macOS 較不方便，未來可能會輕量化、做成純前端（網頁）。
 
 ---
 
-## 開發
+## 開發細節
 
 <details>
 <summary>展開開發說明</summary>
