@@ -27,7 +27,7 @@ Still，寧靜止水的美術風格、提升閱讀論文的速度。上傳 PDF�
 
 ## 安裝
 
-下載最新 `.dmg`，拖入 Applications，開啟即用。
+點擊右側欄的「Releases」，下載最新 `.dmg`，拖入 Applications，開啟即用。
 
 首次使用 OpenAI 語音 需在右上角設定 API Key，預設的 Kokoro 語音無需任何設定。
 
