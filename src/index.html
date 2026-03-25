@@ -6,123 +6,252 @@
   <title>StillRead</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,700;1,400&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── DARK MODE (default when no .light class) ── */
     :root {
-      --bg-base:#1a1814; --bg-surface:#212019; --bg-hover:#2a2825;
-      --border:#33312e; --text-primary:#e8e3d8; --text-secondary:#8c8880;
-      --accent:#c9a86c; --accent-subtle:rgba(201,168,108,0.12); --accent-hover:rgba(201,168,108,0.18);
+      --bg-base:#1a1814; --bg-surface:#212019; --bg-sidebar:#1d1c19; --bg-hover:#2a2825;
+      --border:rgba(80,78,74,0.55); --text-primary:#e8e3d8; --text-secondary:#8c8880;
+      --accent:#c9a86c; --accent-subtle:rgba(201,168,108,0.13); --accent-hover:rgba(201,168,108,0.20);
+      --primary-container:rgba(201,168,108,0.18);
       --error-bg:rgba(210,90,70,0.12); --error-border:rgba(210,90,70,0.30); --error-text:#e8997a;
       --info-bg:rgba(201,168,108,0.10); --info-border:rgba(201,168,108,0.30); --info-text:#c9a86c;
-      --success:#7ab87a; --radius:7px;
+      --success:#7ab87a; --radius:1rem;
       --btn-play-text:#1a1814; --cb-check:#1a1814;
+      --toolbar-bg:rgba(26,24,20,0.62); --header-bg:rgba(26,24,20,0.82);
+      --shadow-plum:rgba(80,70,50,0.25);
     }
-    :root.light {
-      --bg-base:#f5f3ef; --bg-surface:#ffffff; --bg-hover:#eae7e1;
-      --border:#d5d0c8; --text-primary:#2a2520; --text-secondary:#7a746c;
-      --accent:#9a7b40; --accent-subtle:rgba(154,123,64,0.10); --accent-hover:rgba(154,123,64,0.15);
-      --error-bg:rgba(210,90,70,0.08); --error-border:rgba(210,90,70,0.25); --error-text:#c0402a;
-      --info-bg:rgba(154,123,64,0.08); --info-border:rgba(154,123,64,0.25); --info-text:#9a7b40;
-      --success:#3a8a3a;
-      --btn-play-text:#fff; --cb-check:#fff;
-    }
-    html, body { height:100%; }
-    body { background:var(--bg-base); color:var(--text-primary); font-family:'Public Sans',system-ui,sans-serif; font-weight:400; display:flex; flex-direction:column; height:100vh; overflow:hidden; }
 
-    /* ── HEADER ── */
-    header { padding:12px 20px; background:var(--bg-surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:14px; flex-shrink:0; }
-    .logo { display:flex; align-items:center; gap:9px; flex-shrink:0; }
-    .logo svg { color:var(--accent); }
-    .logo-text { font-size:1rem; font-weight:600; color:var(--text-primary); }
-    .hd-sep { width:1px; height:22px; background:var(--border); flex-shrink:0; }
-    #upload-label { display:inline-flex; align-items:center; gap:7px; padding:7px 15px; background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:var(--radius); cursor:pointer; font-family:inherit; font-size:.85rem; font-weight:500; transition:background .15s; white-space:nowrap; flex-shrink:0; }
-    #upload-label:hover { background:var(--accent-hover); }
-    #upload-input { display:none; }
-    #file-name { font-size:.8rem; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
-    #loading { display:none; align-items:center; gap:9px; font-size:.82rem; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
+    /* ── LIGHT MODE (stitch1 — The Weightless Editorial) ── */
+    :root.light {
+      --bg-base:#faf9fc; --bg-surface:#ffffff; --bg-sidebar:#f3f3f7; --bg-hover:#ede8f0;
+      --border:rgba(176,178,184,0.30); --text-primary:#2f3337; --text-secondary:#5c5f64;
+      --accent:#785561; --accent-subtle:rgba(254,209,223,0.50); --accent-hover:rgba(254,209,223,0.72);
+      --primary-container:#fed1df;
+      --error-bg:rgba(168,54,75,0.08); --error-border:rgba(168,54,75,0.22); --error-text:#a8364b;
+      --info-bg:rgba(120,85,97,0.08); --info-border:rgba(120,85,97,0.22); --info-text:#785561;
+      --success:#3a8a3a; --radius:1rem;
+      --btn-play-text:#fff7f7; --cb-check:#fff7f7;
+      --toolbar-bg:rgba(255,255,255,0.62); --header-bg:rgba(250,249,252,0.82);
+      --shadow-plum:rgba(120,85,97,0.10);
+    }
+
+    html, body { height:100%; }
+    body {
+      background:var(--bg-base); color:var(--text-primary);
+      font-family:'Noto Serif', Georgia, serif; font-weight:400;
+      display:flex; flex-direction:column; height:100vh; overflow:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ── TITLEBAR (overlay — native drag via data-tauri-drag-region) ──
+       Strategy: data-tauri-drag-region on the container handles native drag.
+       All children get pointer-events:none so they can't block the drag.
+       Only interactive wrappers (.tb-actions, #btn-toc) re-enable pointer-events. */
+    #titlebar {
+      height:38px; padding:0 14px 0 0;
+      background:var(--header-bg);
+      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      display:flex; align-items:center; gap:6px; flex-shrink:0; z-index:50;
+      box-shadow:0 1px 0 var(--border);
+      user-select:none; -webkit-user-select:none;
+    }
+    /* With data-tauri-drag-region, interactive children (buttons) work natively — no pointer-events hack needed */
+    .tb-trafficlight-spacer { width:72px; flex-shrink:0; }
+    #file-name { font-size:.78rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+    #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
     #loading.active { display:flex; }
+    #upload-input { display:none; }
     .spin-ring { width:15px; height:15px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .75s linear infinite; flex-shrink:0; }
     @keyframes spin { to { transform:rotate(360deg); } }
 
-    .hd-right { margin-left:auto; display:flex; align-items:center; gap:8px; flex-shrink:0; }
-    .hd-icon-btn { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; background:transparent; color:var(--text-secondary); border:1px solid var(--border); border-radius:var(--radius); cursor:pointer; transition:background .15s, color .15s, border-color .15s; position:relative; font-family:inherit; font-size:.82rem; font-weight:600; }
-    .hd-icon-btn:hover { background:var(--bg-hover); color:var(--text-primary); border-color:#555; }
-    #key-dot { position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:#444; }
+    /* Right-side settings cluster */
+    .tb-actions { margin-left:auto; display:flex; align-items:center; gap:4px; flex-shrink:0; }
+    .hd-icon-btn {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:30px; height:30px; background:transparent; color:var(--text-secondary);
+      border:none; border-radius:9999px; cursor:pointer;
+      transition:background .2s, color .2s; position:relative;
+      font-family:'Work Sans',sans-serif; font-size:.76rem; font-weight:600;
+    }
+    .hd-icon-btn:hover { background:var(--accent-hover); color:var(--accent); }
+    #version-tag { font-size:.62rem; font-family:'JetBrains Mono',monospace; color:var(--text-secondary); opacity:.45; margin-right:2px; }
+    #key-dot { position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%; background:transparent; }
     #key-dot.set { background:var(--success); }
+
+    /* ── SIDEBAR TOGGLE (in titlebar, always visible) ── */
+    #btn-toc {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:30px; height:30px; background:transparent; color:var(--text-secondary);
+      border:none; border-radius:9999px; cursor:pointer;
+      transition:background .2s, color .2s; flex-shrink:0;
+    }
+    #btn-toc:hover { background:var(--accent-hover); color:var(--accent); }
+    #btn-toc.active { color:var(--accent); }
+
+    /* ── BRAND AREA (always visible, fixed below titlebar) ── */
+    #brand-area {
+      position:fixed; top:38px; left:0; width:260px; z-index:40;
+      display:flex; align-items:center; gap:8px;
+      padding:10px 18px;
+      border-radius:0; cursor:pointer;
+      transition:background .2s;
+    }
+    #brand-area:hover { background:var(--accent-hover); }
+    #brand-text {
+      font-family:'Noto Serif',Georgia,serif;
+      font-size:1.25rem; font-weight:700; color:var(--accent);
+      letter-spacing:-0.01em; cursor:pointer;
+    }
+    /* Upload icon beside brand */
+    #brand-upload {
+      display:inline-flex; align-items:center; justify-content:center;
+      background:transparent; border:none;
+      color:var(--accent); cursor:pointer;
+      transition:opacity .15s;
+      opacity:.5;
+    }
+    #brand-area:hover #brand-upload { opacity:1; }
 
     /* ── TEXT SETTINGS POPOVER ── */
     #text-settings-wrap { position:relative; display:inline-flex; }
-    .popover { display:none; position:absolute; top:calc(100% + 8px); right:0; background:var(--bg-surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px; width:300px; box-shadow:0 12px 40px rgba(0,0,0,.55); z-index:60; flex-direction:column; gap:14px; }
+    .popover {
+      display:none; position:absolute; top:calc(100% + 10px); right:0;
+      background:var(--bg-surface); border-radius:1.2rem;
+      padding:22px 24px; width:340px;
+      box-shadow:0 20px 50px var(--shadow-plum); z-index:60;
+      flex-direction:column; gap:18px;
+    }
     .popover.open { display:flex; }
-    .pop-row { display:flex; align-items:center; gap:10px; }
-    .pop-label { font-size:.75rem; font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; min-width:62px; }
+    .pop-row { display:flex; align-items:center; gap:14px; }
+    .pop-label { font-size:.72rem; font-family:'Work Sans',sans-serif; font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; min-width:76px; }
     .pop-slider { -webkit-appearance:none; appearance:none; flex:1; height:3px; border-radius:2px; outline:none; cursor:pointer; background:var(--border); }
-    .pop-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; border-radius:50%; background:var(--accent); cursor:pointer; }
-    .pop-slider::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
-    .pop-val { font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--accent); min-width:32px; text-align:right; }
+    .pop-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; }
+    .pop-slider::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
+    .pop-val { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--accent); min-width:38px; text-align:right; }
 
     /* ── MODAL ── */
-    #modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.70); z-index:200; align-items:center; justify-content:center; }
+    #modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.50); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
     #modal-overlay.open { display:flex; }
-    #modal { background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; padding:30px 34px; width:460px; max-width:calc(100vw - 32px); display:flex; flex-direction:column; gap:18px; box-shadow:0 28px 72px rgba(0,0,0,.65); }
-    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); }
+    #modal {
+      background:var(--bg-surface); border-radius:1.5rem;
+      padding:32px 36px; width:460px; max-width:calc(100vw - 32px);
+      display:flex; flex-direction:column; gap:18px;
+      box-shadow:0 30px 80px var(--shadow-plum);
+    }
+    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); font-family:'Work Sans',sans-serif; }
     .modal-title svg { color:var(--accent); }
-    .modal-field label { display:block; font-size:.78rem; font-weight:500; color:var(--text-secondary); margin-bottom:7px; text-transform:uppercase; letter-spacing:.06em; }
-    .modal-field input { width:100%; background:var(--bg-base); color:var(--text-primary); border:1px solid var(--border); border-radius:var(--radius); padding:10px 14px; font-size:.88rem; font-family:'JetBrains Mono',monospace; outline:none; transition:border-color .15s; }
-    .modal-field input:focus { border-color:var(--accent); }
-    .modal-hint { font-size:.77rem; color:var(--text-secondary); line-height:1.6; }
+    .modal-field label { display:block; font-size:.72rem; font-family:'Work Sans',sans-serif; font-weight:500; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:.07em; }
+    .modal-field input {
+      width:100%; background:var(--bg-sidebar); color:var(--text-primary);
+      border:none; border-radius:var(--radius); padding:11px 14px;
+      font-size:.88rem; font-family:'JetBrains Mono',monospace; outline:none;
+      transition:box-shadow .2s;
+    }
+    .modal-field input:focus { box-shadow:0 0 0 3px var(--accent-subtle); }
+    .modal-hint { font-size:.76rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); line-height:1.65; }
     .modal-hint a { color:var(--accent); }
     .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
-    .modal-btn { padding:8px 20px; border-radius:var(--radius); font-family:inherit; font-size:.88rem; font-weight:500; cursor:pointer; border:1px solid var(--border); transition:background .15s; }
-    .modal-btn.cancel { background:transparent; color:var(--text-secondary); }
+    .modal-btn { padding:9px 22px; border-radius:9999px; font-family:'Work Sans',sans-serif; font-size:.86rem; font-weight:500; cursor:pointer; border:none; transition:background .2s, opacity .2s; }
+    .modal-btn.cancel { background:var(--bg-sidebar); color:var(--text-secondary); }
     .modal-btn.cancel:hover { background:var(--bg-hover); color:var(--text-primary); }
-    .modal-btn.save { background:var(--accent); color:var(--btn-play-text); border-color:var(--accent); font-weight:600; }
-    .modal-btn.save:hover { filter:brightness(1.1); }
+    .modal-btn.save { background:var(--accent); color:var(--btn-play-text); font-weight:600; }
+    .modal-btn.save:hover { filter:brightness(1.08); }
 
-    /* ── BANNER (error + info) ── */
-    #banner { display:none; padding:10px 20px; font-size:.83rem; align-items:center; gap:9px; flex-shrink:0; }
+    /* ── BANNER ── */
+    #banner { display:none; padding:9px 24px; font-size:.81rem; font-family:'Work Sans',sans-serif; align-items:center; gap:9px; flex-shrink:0; }
     #banner.visible { display:flex; }
-    #banner.error { background:var(--error-bg); border-bottom:1px solid var(--error-border); color:var(--error-text); }
-    #banner.info  { background:var(--info-bg);  border-bottom:1px solid var(--info-border);  color:var(--info-text); }
-    #banner .ban-close { margin-left:auto; background:none; border:none; color:inherit; cursor:pointer; opacity:.6; font-size:1rem; line-height:1; flex-shrink:0; }
+    #banner.error { background:var(--error-bg); color:var(--error-text); }
+    #banner.info  { background:var(--info-bg);  color:var(--info-text); }
+    #banner .ban-close { margin-left:auto; background:none; border:none; color:inherit; cursor:pointer; opacity:.55; font-size:1rem; line-height:1; flex-shrink:0; }
     #banner .ban-close:hover { opacity:1; }
     #banner .spin-ring { border-top-color:currentColor; width:13px; height:13px; }
 
-    /* ── FILTER BAR ── */
-    #filter-bar { background:var(--bg-surface); border-bottom:1px solid var(--border); padding:9px 24px; display:none; align-items:center; gap:22px; flex-shrink:0; flex-wrap:wrap; }
-    #filter-bar.visible { display:flex; }
-    .toc-toggle { background:none; border:1px solid var(--border); border-radius:6px; padding:4px 6px; cursor:pointer; color:var(--text-secondary); display:inline-flex; align-items:center; transition:background .15s, color .15s, border-color .15s; }
-    .toc-toggle:hover { background:var(--bg-hover); color:var(--text-primary); border-color:#555; }
-    .toc-toggle.active { background:var(--accent-subtle); color:var(--accent); border-color:var(--accent); }
-    .filter-item { display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:.82rem; color:var(--text-secondary); user-select:none; transition:color .12s; white-space:nowrap; }
+    /* ── APP LAYOUT ── */
+    #app-layout { display:flex; flex:1; overflow:hidden; }
+
+    /* ── SIDEBAR ── */
+    #app-sidebar {
+      width:260px; flex-shrink:0;
+      background:var(--bg-sidebar);
+      display:flex; flex-direction:column;
+      overflow:hidden;
+      transition:width .25s ease;
+    }
+    #app-sidebar.collapsed { width:0; }
+
+    /* Voice in sidebar */
+    .sb-voice { padding:0 18px 16px; }
+    .sb-voice-select {
+      width:100%; background:var(--bg-surface); color:var(--text-primary);
+      border:none; border-radius:.75rem; padding:8px 10px;
+      font-family:'Work Sans',sans-serif; font-size:.8rem; cursor:pointer;
+      outline:none; margin-top:6px;
+      box-shadow:0 1px 4px var(--shadow-plum);
+    }
+    .sb-voice-select:focus { box-shadow:0 0 0 3px var(--accent-subtle); }
+
+    .sb-section { padding:54px 18px 0; }
+    .sb-section-hd {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:10px;
+    }
+    .sb-label {
+      font-size:.62rem; font-family:'Work Sans',sans-serif; font-weight:600;
+      color:var(--text-secondary); text-transform:uppercase; letter-spacing:.12em;
+    }
+    .toc-toggle {
+      background:none; border:none; padding:4px; cursor:pointer;
+      color:var(--text-secondary); display:inline-flex; align-items:center;
+      border-radius:6px; transition:background .15s, color .15s;
+    }
+    .toc-toggle:hover { background:var(--accent-hover); color:var(--accent); }
+    .toc-toggle.active { color:var(--accent); }
+
+    /* Chapter nav inside sidebar — always expanded, scrolls naturally */
+    #chapter-nav { overflow-y:auto; overflow-x:hidden; flex:1; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+    #chapter-nav::-webkit-scrollbar { width:4px; }
+    #chapter-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+    .nav-item {
+      display:block; width:100%; text-align:left; background:none; border:none;
+      color:var(--text-secondary); font-family:'Work Sans',sans-serif; font-size:.76rem;
+      line-height:1.45; padding:5px 4px; cursor:pointer;
+      transition:background .12s, color .12s;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      border-radius:.5rem;
+    }
+    .nav-item:hover { background:var(--accent-hover); color:var(--accent); }
+    .nav-item.active { color:var(--accent); background:var(--accent-subtle); }
+    .nav-item.nav-h2 { padding-left:14px; }
+    .nav-item.nav-h3 { padding-left:24px; font-size:.71rem; }
+
+    /* Filter bar inside sidebar — always visible regardless of .visible class */
+    #filter-bar {
+      display:flex !important; flex-direction:column; gap:10px;
+      padding:16px 18px; margin-top:auto;
+    }
+    .sb-divider {
+      border:none; border-top:1px solid var(--border); margin:0 0 4px;
+    }
+    .filter-item { display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.78rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); user-select:none; transition:color .12s; }
     .filter-item:hover { color:var(--text-primary); }
     .filter-item input { position:absolute; opacity:0; width:0; height:0; }
-    .cb-box { width:16px; height:16px; border:1.5px solid var(--border); border-radius:3px; display:inline-flex; align-items:center; justify-content:center; transition:background .12s, border-color .12s; flex-shrink:0; position:relative; }
+    .cb-box { width:16px; height:16px; border:1.5px solid var(--border); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; transition:background .12s, border-color .12s; flex-shrink:0; position:relative; }
     .filter-item input:checked + .cb-box { background:var(--accent); border-color:var(--accent); }
     .filter-item input:checked + .cb-box::after { content:''; display:block; width:8px; height:4.5px; border-left:2px solid var(--cb-check); border-bottom:2px solid var(--cb-check); transform:rotate(-45deg); position:absolute; top:3px; }
 
-    /* ── CHAPTER NAV SIDEBAR ── */
-    #main-area { display:flex; flex:1; overflow:hidden; }
-    #chapter-nav { width:0; overflow-y:auto; overflow-x:hidden; background:var(--bg-surface); border-right:1px solid var(--border); flex-shrink:0; transition:width .2s; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
-    #chapter-nav::-webkit-scrollbar { width:4px; }
-    #chapter-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
-    #chapter-nav.open { width:220px; }
-    #chapter-nav .nav-title { font-size:.68rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.08em; padding:14px 14px 8px; white-space:nowrap; }
-    .nav-item { display:block; width:100%; text-align:left; background:none; border:none; color:var(--text-secondary); font-family:inherit; font-size:.76rem; line-height:1.4; padding:5px 14px; cursor:pointer; transition:background .12s, color .12s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .nav-item:hover { background:var(--bg-hover); color:var(--text-primary); }
-    .nav-item.active { color:var(--accent); background:var(--accent-subtle); }
-    .nav-item.nav-h2 { padding-left:24px; }
-    .nav-item.nav-h3 { padding-left:34px; font-size:.72rem; }
-
     /* ── READER ── */
-    #reader { flex:1; overflow-y:auto; padding:40px 24px 64px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+    #reader { flex:1; overflow-y:auto; padding:48px 40px 110px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
     #reader::-webkit-scrollbar { width:5px; }
     #reader::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
-    #empty-state { max-width:740px; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:14px; color:var(--text-secondary); user-select:none; }
-    #empty-state svg { opacity:.25; }
-    #empty-state p { font-size:.95rem; }
-    #text-content { display:none; max-width:740px; margin:0 auto; font-size:17px; line-height:1.95; color:var(--text-primary); }
+    #empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:14px; color:var(--text-secondary); user-select:none; cursor:pointer; }
+    #empty-state:hover { color:var(--accent); }
+    #empty-state:hover svg { opacity:.32; }
+    #empty-state svg { opacity:.18; transition:opacity .2s; }
+    #empty-state p { font-size:.95rem; font-family:'Work Sans',sans-serif; }
+    #text-content { display:none; max-width:720px; margin:0 auto; font-size:17px; line-height:1.95; color:var(--text-primary); }
     #text-content .para { margin-bottom:1.2em; }
     #text-content .para:last-child { margin-bottom:0; }
 
@@ -130,24 +259,32 @@
     .h1-block, .allcaps-block { margin-top:2em; }
     .h2-block { margin-top:1.4em; }
     .h3-block { margin-top:1em; }
-    .title-block { margin-top:0; margin-bottom:1.2em; text-align:center; }
+    .title-block { margin-top:0; margin-bottom:1.4em; text-align:center; }
     .heading-block:first-child { margin-top:0; }
 
-    .sentence { display:inline; padding:1px 3px 1px 5px; border-radius:0 3px 3px 0; border-left:2px solid transparent; cursor:pointer; transition:background .13s, border-color .13s; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+    /* Sentences */
+    .sentence { display:inline; padding:2px 4px; border-radius:.4rem; cursor:pointer; transition:background .15s; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
     .sentence:hover { background:var(--bg-hover); }
-    .sentence.active { background:var(--accent-subtle); border-left-color:var(--accent); }
+    .sentence.active { background:#f8e8eb; }
+    :root:not(.light) .sentence.active { background:var(--accent-subtle); }
 
-    .sentence.heading-title { display:block; font-size:1.8em; font-weight:700; color:var(--text-primary); line-height:1.3; padding:4px 8px; border-left:none; border-radius:4px; text-align:center; }
-    .sentence.heading-title.active { background:var(--accent-subtle); border-left:3px solid var(--accent); padding-left:10px; text-align:left; }
-    .sentence.heading-h1, .sentence.heading-allcaps { display:block; font-size:1.4em; font-weight:600; color:var(--text-primary); line-height:1.4; padding:2px 4px 2px 0; border-left:3px solid transparent; border-radius:3px; }
-    .sentence.heading-h2 { display:block; font-size:1.15em; font-weight:600; color:var(--text-primary); line-height:1.4; padding:2px 4px 2px 0; border-left:3px solid transparent; border-radius:3px; }
-    .sentence.heading-h3 { display:block; font-size:1em; font-weight:600; color:var(--accent); line-height:1.4; padding:2px 4px 2px 0; border-left:3px solid transparent; border-radius:3px; }
-    .sentence.heading-h1.active, .sentence.heading-allcaps.active, .sentence.heading-h2.active, .sentence.heading-h3.active { background:var(--accent-subtle); border-left-color:var(--accent); padding-left:10px; }
+    .sentence.heading-title { display:block; font-size:1.8em; font-weight:700; color:var(--text-primary); line-height:1.3; padding:4px 8px; border-radius:.5rem; text-align:center; }
+    .sentence.heading-title.active { background:#f8e8eb; text-align:left; }
+    :root:not(.light) .sentence.heading-title.active { background:var(--accent-subtle); }
+    .sentence.heading-h1, .sentence.heading-allcaps { display:block; font-size:1.4em; font-weight:600; color:var(--text-primary); line-height:1.4; padding:2px 6px; border-radius:.4rem; }
+    .sentence.heading-h2 { display:block; font-size:1.15em; font-weight:600; color:var(--text-primary); line-height:1.4; padding:2px 6px; border-radius:.4rem; }
+    .sentence.heading-h3 { display:block; font-size:1em; font-weight:600; color:var(--accent); line-height:1.4; padding:2px 6px; border-radius:.4rem; }
+    .sentence.heading-h1.active, .sentence.heading-allcaps.active,
+    .sentence.heading-h2.active, .sentence.heading-h3.active { background:#f8e8eb; }
+    :root:not(.light) .sentence.heading-h1.active,
+    :root:not(.light) .sentence.heading-allcaps.active,
+    :root:not(.light) .sentence.heading-h2.active,
+    :root:not(.light) .sentence.heading-h3.active { background:var(--accent-subtle); }
 
     .dim { opacity:.35; }
-    .sentence.table-ph { display:block; padding:12px 16px; margin:.6em 0; background:var(--bg-hover); border:1px dashed var(--border); border-radius:var(--radius); color:var(--text-secondary); font-size:.9em; font-style:italic; text-align:center; border-left:none; }
-    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-hover); border:1px solid var(--border); border-radius:var(--radius); color:var(--text-secondary); font-size:.85rem; font-weight:500; cursor:pointer; user-select:none; transition:background .13s; }
-    .refs-summary:hover { background:var(--border); }
+    .sentence.table-ph { display:block; padding:12px 16px; margin:.6em 0; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.9em; font-style:italic; text-align:center; }
+    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.83rem; font-family:'Work Sans',sans-serif; font-weight:500; cursor:pointer; user-select:none; transition:background .15s; }
+    .refs-summary:hover { background:var(--bg-hover); }
     .refs-summary svg { transition:transform .2s; flex-shrink:0; }
     .refs-summary.expanded svg { transform:rotate(90deg); }
     .refs-content { display:none; }
@@ -156,56 +293,121 @@
     .refs-content .sentence { color:var(--text-secondary); }
     .sentence.fetching::after { content:''; display:inline-block; width:9px; height:9px; border:1.5px solid transparent; border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; margin-left:5px; vertical-align:middle; }
 
-    /* Word spans */
-    .word { border-bottom:2px solid transparent; border-radius:1px; transition:background .06s, border-color .06s; }
-    .word.whl { background:var(--accent-subtle); border-bottom-color:var(--accent); }
-    /* Bionic bold: uses same text color, just weight contrast */
+    /* Word highlight */
+    .word { border-radius:2px; transition:background .06s; }
+    .word.whl { background:var(--accent-subtle); }
     .sentence b { font-weight:700; color:inherit; }
 
-    /* ── TOOLBAR ── */
-    #toolbar { flex-shrink:0; background:var(--bg-surface); border-top:1px solid var(--border); padding:10px 28px; display:flex; align-items:center; justify-content:center; gap:12px; }
-    #btn-play { width:48px; height:48px; border-radius:50%; padding:0; display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:var(--btn-play-text); border:none; cursor:pointer; transition:filter .15s, transform .1s; flex-shrink:0; }
-    #btn-play:hover:not(:disabled) { filter:brightness(1.12); transform:scale(1.06); }
-    #btn-play:active:not(:disabled) { transform:scale(.97); }
+    /* ── FLOATING TOOLBAR (pill) ── */
+    #toolbar {
+      position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+      z-index:100;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 22px;
+      background:var(--toolbar-bg);
+      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      border-radius:9999px;
+      box-shadow:0 20px 50px var(--shadow-plum);
+      white-space:nowrap;
+    }
+    #btn-play {
+      width:46px; height:46px; border-radius:50%; padding:0;
+      display:inline-flex; align-items:center; justify-content:center;
+      background:linear-gradient(135deg, var(--accent), #efc3d1);
+      color:var(--btn-play-text); border:none; cursor:pointer;
+      transition:filter .15s, transform .1s, opacity .15s; flex-shrink:0;
+      box-shadow:0 4px 14px var(--shadow-plum);
+      opacity:.72;
+    }
+    :root:not(.light) #btn-play { background:var(--accent); }
+    #btn-play:hover:not(:disabled) { opacity:1; }
+    #btn-play:hover:not(:disabled) { filter:brightness(1.1); transform:scale(1.06); }
+    #btn-play:active:not(:disabled) { transform:scale(.96); }
     #btn-play:disabled { opacity:.3; cursor:not-allowed; }
-    #btn-prev, #btn-next { width:36px; height:36px; border-radius:var(--radius); padding:0; display:inline-flex; align-items:center; justify-content:center; background:transparent; color:var(--text-secondary); border:1px solid var(--border); cursor:pointer; transition:background .15s, color .15s, border-color .15s; flex-shrink:0; }
-    #btn-prev:hover:not(:disabled), #btn-next:hover:not(:disabled) { background:var(--bg-hover); color:var(--text-primary); border-color:#555; }
+    #btn-prev, #btn-next {
+      width:34px; height:34px; border-radius:9999px; padding:0;
+      display:inline-flex; align-items:center; justify-content:center;
+      background:transparent; color:var(--text-secondary); border:none;
+      cursor:pointer; transition:background .15s, color .15s; flex-shrink:0;
+    }
+    #btn-prev:hover:not(:disabled), #btn-next:hover:not(:disabled) { background:var(--accent-hover); color:var(--accent); }
     #btn-prev:disabled, #btn-next:disabled { opacity:.3; cursor:not-allowed; }
-    .tb-sep { width:1px; height:24px; background:var(--border); flex-shrink:0; margin:0 4px; }
-    #voice-select { background:var(--bg-base); color:var(--text-primary); border:1px solid var(--border); border-radius:var(--radius); padding:6px 10px; font-family:inherit; font-size:.82rem; cursor:pointer; outline:none; transition:border-color .15s; }
-    #voice-select:hover, #voice-select:focus { border-color:var(--accent); }
-    .speed-control { display:flex; align-items:center; gap:10px; }
+    .tb-sep { width:1px; height:20px; background:var(--border); flex-shrink:0; margin:0 2px; }
+    /* Voice in toolbar */
+    .tb-voice-select {
+      background:transparent; color:var(--text-secondary);
+      border:none; border-radius:.75rem; padding:4px 6px;
+      font-family:'Work Sans',sans-serif; font-size:.78rem; cursor:pointer; outline:none;
+      transition:color .15s; max-width:130px;
+    }
+    .tb-voice-select:hover, .tb-voice-select:focus { color:var(--text-primary); }
+    .speed-control { display:flex; align-items:center; gap:6px; }
     .speed-control.disabled { opacity:.35; pointer-events:none; }
-    .tb-label { font-size:.75rem; font-weight:500; color:var(--text-secondary); white-space:nowrap; text-transform:uppercase; letter-spacing:.05em; }
-    #speed-slider { -webkit-appearance:none; appearance:none; width:140px; height:4px; border-radius:2px; outline:none; cursor:pointer; background:linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill-pct,14.29%), var(--border) var(--fill-pct,14.29%), var(--border) 100%); }
-    #speed-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; transition:transform .12s; }
-    #speed-slider::-webkit-slider-thumb:hover { transform:scale(1.25); }
-    #speed-slider::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
-    #speed-value { font-family:'JetBrains Mono',monospace; font-size:.8rem; color:var(--accent); min-width:38px; white-space:nowrap; }
-    #progress-info { font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--text-secondary); white-space:nowrap; min-width:80px; text-align:right; }
+    /* Speed step buttons */
+    .speed-step-btn {
+      width:26px; height:26px; border-radius:50%; border:none; background:var(--accent-hover);
+      color:var(--accent); font-size:1rem; line-height:1; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center;
+      transition:background .15s, transform .1s; flex-shrink:0; font-weight:600;
+    }
+    .speed-step-btn:hover { background:var(--primary-container); transform:scale(1.1); }
+    .speed-step-btn:active { transform:scale(.92); }
+    /* Speed value display */
+    .speed-val-display {
+      font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--accent);
+      min-width:40px; text-align:center; white-space:nowrap;
+      cursor:pointer; padding:3px 6px; border-radius:.5rem;
+      transition:background .15s;
+    }
+    .speed-val-display:hover { background:var(--accent-hover); }
+    /* Progress counter — fixed bottom-right */
+    .sb-progress {
+      position:fixed; bottom:24px; right:20px; z-index:90;
+      font-family:'JetBrains Mono',monospace; font-size:.68rem;
+      color:var(--text-secondary); white-space:nowrap;
+      opacity:.55; pointer-events:none;
+    }
+    /* hidden slider still needed for JS */
+    #speed-slider { display:none; }
+
+    /* ── SPEED PRESET POPUP ── */
+    .speed-control { position:relative; }
+    #speed-preset-popup {
+      display:none; position:absolute; bottom:calc(100% + 10px); left:50%;
+      transform:translateX(-50%);
+      background:var(--bg-surface); border-radius:1rem;
+      padding:6px; min-width:76px;
+      box-shadow:0 20px 50px var(--shadow-plum); z-index:120;
+      flex-direction:column; gap:1px;
+    }
+    #speed-preset-popup.open { display:flex; }
+    .sp-preset {
+      font-family:'JetBrains Mono',monospace; font-size:.76rem;
+      color:var(--text-secondary); background:none; border:none;
+      padding:5px 10px; border-radius:.5rem; cursor:pointer;
+      text-align:center; white-space:nowrap;
+      transition:background .12s, color .12s;
+    }
+    .sp-preset:hover { background:var(--accent-hover); color:var(--accent); }
+    .sp-preset.sp-active { color:var(--accent); font-weight:700; background:var(--accent-subtle); }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-    <span class="logo-text">StillRead</span>
-  </div>
-  <div class="hd-sep"></div>
-  <label id="upload-label" for="upload-input">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-    Upload PDF
-  </label>
-  <input type="file" id="upload-input" accept=".pdf" />
-  <span id="file-name">No file selected</span>
+<!-- Titlebar: sits in the macOS traffic-light row. Drag via data-tauri-drag-region + JS fallback. -->
+<div id="titlebar" data-tauri-drag-region>
+  <div class="tb-trafficlight-spacer" data-tauri-drag-region></div>
+  <button id="btn-toc" title="Toggle sidebar">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  </button>
+  <span id="file-name" data-tauri-drag-region>No file selected</span>
   <div id="loading"><div class="spin-ring"></div><span>Parsing…</span></div>
 
-  <div class="hd-right">
-    <span id="version-tag" style="font-size:.68rem;color:var(--text-secondary);font-family:'JetBrains Mono',monospace;opacity:.6;margin-right:4px;">v1.0</span>
+  <div class="tb-actions">
+    <span id="version-tag">v1.1</span>
     <button class="hd-icon-btn" id="btn-theme" title="Toggle light/dark mode">
-      <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
     <div id="text-settings-wrap">
       <button class="hd-icon-btn" id="btn-text-settings" title="Text Settings">Aa</button>
@@ -215,11 +417,20 @@
       </div>
     </div>
     <button class="hd-icon-btn" id="btn-settings" title="API Key Settings">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
       <div id="key-dot"></div>
     </button>
   </div>
-</header>
+</div>
+
+<!-- Brand area: always visible below titlebar. Upload icon appears when sidebar is collapsed. -->
+<div id="brand-area">
+  <label id="brand-text" for="upload-input" title="Upload PDF">StillRead</label>
+  <label id="brand-upload" for="upload-input" title="Upload PDF">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  </label>
+  <input type="file" id="upload-input" accept=".pdf" />
+</div>
 
 <div id="modal-overlay">
   <div id="modal">
@@ -236,41 +447,38 @@
   <button class="ban-close" id="banner-close" title="Dismiss">✕</button>
 </div>
 
-<div id="filter-bar">
-  <button id="btn-toc" class="toc-toggle" title="Toggle sidebar">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-  </button>
-  <label class="filter-item"><input type="checkbox" id="filter-parens" checked><span class="cb-box"></span>Ignore ( )</label>
-  <label class="filter-item"><input type="checkbox" id="filter-tables" checked><span class="cb-box"></span>Ignore tables</label>
-  <label class="filter-item"><input type="checkbox" id="filter-footnotes" checked><span class="cb-box"></span>Ignore footnotes / refs</label>
-  <label class="filter-item"><input type="checkbox" id="filter-bionic"><span class="cb-box"></span>Bionic Reading</label>
-</div>
-
-<div id="main-area">
-  <nav id="chapter-nav"></nav>
-  <div id="reader">
-    <div id="empty-state">
-      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      <p>Upload a PDF to begin reading</p>
+<div id="app-layout">
+  <!-- Sidebar: TOC + Progress + Filters -->
+  <aside id="app-sidebar">
+    <div class="sb-section">
+      <div class="sb-section-hd" id="toc-header" style="display:none;">
+        <span class="sb-label">Table of Contents</span>
+      </div>
+      <nav id="chapter-nav"></nav>
     </div>
+
+    <div id="filter-bar" class="sb-filters">
+      <hr class="sb-divider" />
+      <label class="filter-item"><input type="checkbox" id="filter-parens" checked><span class="cb-box"></span>Ignore ( )</label>
+      <label class="filter-item"><input type="checkbox" id="filter-tables" checked><span class="cb-box"></span>Ignore tables</label>
+      <label class="filter-item"><input type="checkbox" id="filter-footnotes" checked><span class="cb-box"></span>Ignore footnotes / refs</label>
+      <label class="filter-item"><input type="checkbox" id="filter-bionic"><span class="cb-box"></span>Bionic Reading</label>
+    </div>
+  </aside>
+
+  <!-- Reading area -->
+  <div id="reader">
+    <label id="empty-state" for="upload-input">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <p>Upload a PDF to begin reading</p>
+    </label>
     <div id="text-content"></div>
   </div>
 </div>
 
-<div id="toolbar">
-  <button id="btn-prev" disabled aria-label="Previous sentence">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="3" height="16"/></svg>
-  </button>
-  <button id="btn-play" disabled aria-label="Play">
-    <svg id="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-    <svg id="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-  </button>
-  <button id="btn-next" disabled aria-label="Next sentence">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16" y="4" width="3" height="16"/></svg>
-  </button>
-  <div class="tb-sep"></div>
-  <span class="tb-label">Voice</span>
-  <select id="voice-select">
+<!-- Floating toolbar: [voice] | [prev play next] | [− speed +] -->
+<nav id="toolbar">
+  <select id="voice-select" class="tb-voice-select">
     <optgroup label="Local (Free)">
       <option value="kokoro" selected>Kokoro (English)</option>
     </optgroup>
@@ -284,13 +492,39 @@
     </optgroup>
   </select>
   <div class="tb-sep"></div>
+  <button id="btn-prev" disabled aria-label="Previous sentence">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="3" height="16"/></svg>
+  </button>
+  <button id="btn-play" disabled aria-label="Play">
+    <svg id="icon-play" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+    <svg id="icon-pause" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+  </button>
+  <button id="btn-next" disabled aria-label="Next sentence">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16" y="4" width="3" height="16"/></svg>
+  </button>
+  <div class="tb-sep"></div>
   <div class="speed-control" id="speed-control">
-    <span class="tb-label">Speed</span>
-    <input type="range" id="speed-slider" min="0.5" max="4.0" step="0.1" value="1.0">
-    <span id="speed-value">1.0×</span>
+    <button class="speed-step-btn" id="btn-speed-down" title="Slower (−0.1×)">−</button>
+    <span id="speed-value" class="speed-val-display" title="Click to pick a preset speed">1.0×</span>
+    <button class="speed-step-btn" id="btn-speed-up" title="Faster (+0.1×)">+</button>
+    <input type="range" id="speed-slider" min="0.5" max="4.0" step="0.1" value="1.0" style="display:none">
+    <div id="speed-preset-popup">
+      <button class="sp-preset" data-val="0.25">0.25×</button>
+      <button class="sp-preset" data-val="0.5">0.5×</button>
+      <button class="sp-preset" data-val="0.75">0.75×</button>
+      <button class="sp-preset sp-active" data-val="1.0">1.0×</button>
+      <button class="sp-preset" data-val="1.25">1.25×</button>
+      <button class="sp-preset" data-val="1.5">1.5×</button>
+      <button class="sp-preset" data-val="1.75">1.75×</button>
+      <button class="sp-preset" data-val="2.0">2.0×</button>
+      <button class="sp-preset" data-val="2.5">2.5×</button>
+      <button class="sp-preset" data-val="3.0">3.0×</button>
+    </div>
   </div>
-  <span id="progress-info">–</span>
-</div>
+</nav>
+
+<!-- Progress counter: fixed bottom-right -->
+<span id="progress-info" class="sb-progress">–</span>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -324,7 +558,7 @@
   const btnTextSettings=$('btn-text-settings'), textPopover=$('text-popover');
   const popFontSize=$('pop-fontsize'), popFontSizeVal=$('pop-fontsize-val');
   const popLineHeight=$('pop-lineheight'), popLineHeightVal=$('pop-lineheight-val');
-  const chapterNav=$('chapter-nav'), btnToc=$('btn-toc');
+  const chapterNav=$('chapter-nav'), btnToc=$('btn-toc'), appSidebar=$('app-sidebar');
 
   // ══════════════════════════════════════════
   //  BANNER (error / info)
@@ -389,7 +623,7 @@
     iconMoon.style.display = theme === 'light' ? 'block' : 'none';
     localStorage.setItem(LS_THEME, theme);
   }
-  applyTheme(localStorage.getItem(LS_THEME) || 'dark');
+  applyTheme(localStorage.getItem(LS_THEME) || 'light');
   btnTheme.addEventListener('click', () => {
     applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light');
   });
@@ -747,6 +981,7 @@
   // ── Chapter Navigation ──
   function buildChapterNav() {
     chapterNav.innerHTML = '';
+    const tocHeader = $('toc-header');
     const headingTypes = new Set(['title','h1','h2','h3','allcaps']);
     let hasHeadings = false;
 
@@ -773,9 +1008,8 @@
       chapterNav.appendChild(btn);
     }
 
-    // Auto-open if there are headings
-    if (hasHeadings) { chapterNav.classList.add('open'); btnToc.classList.add('active'); }
-    else { chapterNav.classList.remove('open'); btnToc.classList.remove('active'); }
+    // Show TOC header only when there are headings
+    if (tocHeader) tocHeader.style.display = hasHeadings ? 'flex' : 'none';
   }
 
   function updateActiveNavItem(activeIdx) {
@@ -797,10 +1031,29 @@
     best.scrollIntoView({ block: 'nearest' });
   }
 
-  // TOC toggle button
+  // Sidebar toggle — btn-toc always visible; upload icon beside brand when collapsed
+  btnToc.classList.add('active'); // sidebar visible by default
   btnToc.addEventListener('click', () => {
-    const open = chapterNav.classList.toggle('open');
-    btnToc.classList.toggle('active', open);
+    const collapsed = appSidebar.classList.toggle('collapsed');
+    btnToc.classList.toggle('active', !collapsed);
+  });
+
+  // ── Titlebar drag & double-click ──
+  // Primary drag: handled by data-tauri-drag-region on #titlebar.
+  // Children have pointer-events:none so they don't block the native drag.
+  // Double-click: JS handler for maximize toggle.
+  function _getTauriWindow() {
+    const T = window.__TAURI__;
+    if (!T) return null;
+    return T.window?.getCurrentWindow?.()
+        ?? T.window?.appWindow
+        ?? T.webviewWindow?.getCurrentWebviewWindow?.()
+        ?? null;
+  }
+  $('titlebar').addEventListener('dblclick', async () => {
+    const win = _getTauriWindow();
+    if (win?.toggleMaximize) { try { await win.toggleMaximize(); } catch(_) {} }
+    else { try { await window.__TAURI__?.core?.invoke('plugin:window|toggle_maximize'); } catch(_) {} }
   });
 
   // Filter changes → full reprocess; bionic → re-render only
@@ -1049,6 +1302,66 @@
     if (isPlaying || isPaused) {
       if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; }
       isPaused=false; speakFrom(currentIndex);
+    }
+  });
+
+  // Speed controls
+  const speedPresetPopup = $('speed-preset-popup');
+
+  function applySpeed(v) {
+    const clamped = Math.max(0.5, Math.min(4.0, Math.round(v * 10) / 10));
+    speedSlider.value = clamped.toFixed(1);
+    speedSlider.dispatchEvent(new Event('input'));
+    speedSlider.dispatchEvent(new Event('change'));
+    // Update active preset highlight
+    speedPresetPopup.querySelectorAll('.sp-preset').forEach(btn => {
+      btn.classList.toggle('sp-active', Math.abs(parseFloat(btn.dataset.val) - clamped) < 0.01);
+    });
+  }
+  // +/- buttons: click = 0.1 step; long-press = rapid repeat
+  let _holdTimer = null, _holdInterval = null;
+  function _startHold(delta) {
+    applySpeed(parseFloat(speedSlider.value) + delta);           // immediate first step
+    _holdTimer = setTimeout(() => {
+      _holdInterval = setInterval(() => applySpeed(parseFloat(speedSlider.value) + delta), 100);
+    }, 380);
+  }
+  function _stopHold() { clearTimeout(_holdTimer); clearInterval(_holdInterval); _holdTimer=null; _holdInterval=null; }
+  ['mousedown','touchstart'].forEach(ev => {
+    $('btn-speed-down').addEventListener(ev, e => { e.preventDefault(); _startHold(-0.1); });
+    $('btn-speed-up').addEventListener(ev,   e => { e.preventDefault(); _startHold(+0.1); });
+  });
+  ['mouseup','mouseleave','touchend','touchcancel'].forEach(ev => {
+    $('btn-speed-down').addEventListener(ev, _stopHold);
+    $('btn-speed-up').addEventListener(ev, _stopHold);
+  });
+  // Click speed value → show/hide preset popup
+  $('speed-value').addEventListener('click', e => {
+    e.stopPropagation();
+    speedPresetPopup.classList.toggle('open');
+  });
+  // Preset buttons
+  speedPresetPopup.querySelectorAll('.sp-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applySpeed(parseFloat(btn.dataset.val));
+      speedPresetPopup.classList.remove('open');
+    });
+  });
+  // Close preset popup on outside click
+  document.addEventListener('click', e => {
+    if (!speedPresetPopup.contains(e.target) && e.target !== speedValue) {
+      speedPresetPopup.classList.remove('open');
+    }
+  });
+
+  // Spacebar: play / pause toggle
+  document.addEventListener('keydown', e => {
+    if (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT') {
+      e.preventDefault();
+      if (!sentences.length) return;
+      if (isPlaying) pausePlayback();
+      else if (isPaused) resumePlayback();
+      else speakFrom(currentIndex);
     }
   });
 
