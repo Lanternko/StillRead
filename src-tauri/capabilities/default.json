@@ -4,6 +4,12 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-maximized",
+    "core:webview:default",
     "shell:allow-execute",
     "shell:allow-kill"
   ]
