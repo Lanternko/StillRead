@@ -11,10 +11,7 @@
     "icon": ["icons/icon.png", "icons/icon.icns"],
     "macOS": {
       "minimumSystemVersion": "12.0"
-    },
-    "resources": [
-      "resources/stillread-backend"
-    ]
+    }
   },
   "app": {
     "windows": [

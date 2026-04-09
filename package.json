@@ -2,6 +2,7 @@
   "name": "stillread",
   "version": "1.0.0",
   "scripts": {
+    "clean": "rm -rf backend/build backend/dist src-tauri/target src-tauri/resources/stillread-backend src-tauri/binaries",
     "tauri": "tauri"
   },
   "devDependencies": {
