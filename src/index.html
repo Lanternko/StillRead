@@ -46,20 +46,15 @@
       -webkit-font-smoothing:antialiased;
     }
 
-    /* ── TITLEBAR (overlay — native drag via data-tauri-drag-region) ──
-       Strategy: data-tauri-drag-region on the container handles native drag.
-       All children get pointer-events:none so they can't block the drag.
-       Only interactive wrappers (.tb-actions, #btn-toc) re-enable pointer-events. */
+    /* ── TITLEBAR (app header bar) ── */
     #titlebar {
-      height:38px; padding:0 14px 0 0;
+      height:38px; padding:0 14px;
       background:var(--header-bg);
       backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
       display:flex; align-items:center; gap:6px; flex-shrink:0; z-index:50;
       box-shadow:0 1px 0 var(--border);
       user-select:none; -webkit-user-select:none;
     }
-    /* With data-tauri-drag-region, interactive children (buttons) work natively — no pointer-events hack needed */
-    .tb-trafficlight-spacer { width:72px; flex-shrink:0; }
     #file-name { font-size:.78rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
     #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
     #loading.active { display:flex; }
@@ -168,6 +163,15 @@
     #banner .ban-close { margin-left:auto; background:none; border:none; color:inherit; cursor:pointer; opacity:.55; font-size:1rem; line-height:1; flex-shrink:0; }
     #banner .ban-close:hover { opacity:1; }
     #banner .spin-ring { border-top-color:currentColor; width:13px; height:13px; }
+
+    /* ── MODEL DOWNLOAD PROGRESS BAR ── */
+    #model-progress { padding:8px 24px 8px 280px; flex-shrink:0; background:var(--info-bg); position:fixed; top:38px; left:0; right:0; z-index:45; }
+    #model-progress-inner { display:flex; align-items:center; gap:12px; }
+    #model-progress-text { font-size:.79rem; font-family:'Work Sans',sans-serif; color:var(--info-text); white-space:nowrap; }
+    #model-progress-bar { flex:1; height:6px; background:var(--accent-subtle); border-radius:9999px; overflow:hidden; }
+    #model-progress-fill { height:100%; width:0%; background:var(--accent); border-radius:9999px; transition:width .3s ease; }
+    #model-progress-skip { background:none; border:none; color:var(--info-text); font-family:'Work Sans',sans-serif; font-size:.75rem; cursor:pointer; opacity:.7; white-space:nowrap; }
+    #model-progress-skip:hover { opacity:1; text-decoration:underline; }
 
     /* ── APP LAYOUT ── */
     #app-layout { display:flex; flex:1; overflow:hidden; }
@@ -394,17 +398,16 @@
 </head>
 <body>
 
-<!-- Titlebar: sits in the macOS traffic-light row. Drag via data-tauri-drag-region + JS fallback. -->
-<div id="titlebar" data-tauri-drag-region>
-  <div class="tb-trafficlight-spacer" data-tauri-drag-region></div>
+<!-- Titlebar: app header bar -->
+<div id="titlebar">
   <button id="btn-toc" title="Toggle sidebar">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
   </button>
-  <span id="file-name" data-tauri-drag-region>No file selected</span>
+  <span id="file-name">No file selected</span>
   <div id="loading"><div class="spin-ring"></div><span>Parsing…</span></div>
 
   <div class="tb-actions">
-    <span id="version-tag">v1.1</span>
+    <span id="version-tag">v1.2</span>
     <button class="hd-icon-btn" id="btn-theme" title="Toggle light/dark mode">
       <svg id="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       <svg id="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -447,6 +450,14 @@
   <button class="ban-close" id="banner-close" title="Dismiss">✕</button>
 </div>
 
+<div id="model-progress" style="display:none;">
+  <div id="model-progress-inner">
+    <span id="model-progress-text">Loading Kokoro TTS model…</span>
+    <div id="model-progress-bar"><div id="model-progress-fill"></div></div>
+    <button id="model-progress-skip" title="Skip — use browser voice instead">Skip</button>
+  </div>
+</div>
+
 <div id="app-layout">
   <!-- Sidebar: TOC + Progress + Filters -->
   <aside id="app-sidebar">
@@ -480,7 +491,7 @@
 <nav id="toolbar">
   <select id="voice-select" class="tb-voice-select">
     <optgroup label="Local (Free)">
-      <option value="kokoro" selected>Kokoro (English)</option>
+      <option value="kokoro" selected disabled>Kokoro (loading…)</option>
     </optgroup>
     <optgroup label="OpenAI">
       <option value="alloy">alloy</option>
@@ -489,6 +500,9 @@
       <option value="onyx">onyx</option>
       <option value="nova">nova</option>
       <option value="shimmer">shimmer</option>
+    </optgroup>
+    <optgroup label="Browser (Free)">
+      <option value="webspeech">Browser Voice</option>
     </optgroup>
   </select>
   <div class="tb-sep"></div>
@@ -721,10 +735,10 @@
 
   // Heading patterns used for splitting prefix from body
   const HEADING_PREFIX_RE = [
-    /^(\d+\.\d+\.\d+\.?\s+\S[^.?!]*?)(?=\s+[A-Z])/, // "1.1.1 Title"
-    /^(\d+\.\d+\.?\s+\S[^.?!]*?)(?=\s+[A-Z])/,       // "2.2 Title"
-    /^(\d+\.\s*[A-Za-z][^.?!]*?)(?=\s+[A-Z])/,        // "1. Title"
-    /^(\d+\s+[A-Z][a-z][^.?!]*?)(?=\s+[A-Z])/,        // "2 Title"
+    /^(\d+\.\d+\.\d+\.?\s+\S[^.?!]*?)(?=\s+[A-Z\d])/, // "1.1.1 Title"
+    /^(\d+\.\d+\.?\s+\S[^.?!]*?)(?=\s+[A-Z\d])/,       // "2.2 Title"
+    /^(\d+\.\s*[A-Za-z][^.?!]*?)(?=\s+[A-Z\d])/,        // "1. Title"
+    /^(\d+\s+[A-Z][a-z][^.?!]*?)(?=\s+[A-Z\d])/,        // "2 Title"
   ];
   /**
    * If a paragraph starts with a heading pattern but is too long (>150 chars),
@@ -741,13 +755,15 @@
         const bodyText = t.slice(m[1].length).trim();
         if (!bodyText) continue;
         // Verify split point: body should start with a capital letter sentence
-        if (!/^[A-Z]/.test(bodyText)) continue;
+        if (!/^[A-Z\d]/.test(bodyText)) continue;
         // Verify heading part doesn't end with sentence-ending punctuation
         if (/[.?!]\s*$/.test(headText)) continue;
-        return [
-          { ...para, text: headText },
-          { ...para, text: bodyText, isPaperTitle: false },
-        ];
+        const headPara = { ...para, text: headText };
+        const bodyPara = { ...para, text: bodyText, isPaperTitle: false };
+        // Recursively split the body in case it starts with another heading
+        // e.g. "2. Methods 2.1. Architecture Following MeanAudio..."
+        const subParts = trySplitHeadingPrefix(bodyPara);
+        return subParts ? [headPara, ...subParts] : [headPara, bodyPara];
       }
     }
     return null;
@@ -835,13 +851,14 @@
             .replace(/\uFB03/g, 'ffi').replace(/\uFB04/g, 'ffl')
             .replace(/\uFB05/g, 'st').replace(/\uFB06/g, 'st');
           // Fix broken ligatures from fonts with bad ToUnicode CMap:
-          // PDF extracts ligature glyph as random char (!, ", #, etc.) with spaces around it.
-          // Pattern: letter(s) + space + non-word char + space + letter(s)
-          // Heuristic: consonant after → ffi, vowel after → ff
-          joined = joined.replace(/([a-zA-Z])\s+[^\w\s]\s+([a-zA-Z])/g, (m, pre, post) => {
+          // Only match control/private-use chars that are clearly glyph corruption,
+          // NOT legitimate punctuation like commas, periods, quotes.
+          joined = joined.replace(/([a-zA-Z])\s+[\x00-\x08\x0E-\x1F\uFFFD\uE000-\uF8FF]\s+([a-zA-Z])/g, (m, pre, post) => {
             if (/^[bcdfghjklmnpqrstvwxyz]/i.test(post)) return pre + 'ffi' + post;
             return pre + 'ff' + post;
           });
+          // Rejoin hyphenated line-break words: "im- provements" → "improvements"
+          joined = joined.replace(/([a-zA-Z])-\s+([a-z])/g, '$1$2');
           joined = joined.replace(/\s+/g, ' ').trim();
           if (!joined) { bi = []; return; }
           const avg = bi.reduce((s, it) => s + it.fs, 0) / bi.length;
@@ -1038,24 +1055,6 @@
     btnToc.classList.toggle('active', !collapsed);
   });
 
-  // ── Titlebar drag & double-click ──
-  // Primary drag: handled by data-tauri-drag-region on #titlebar.
-  // Children have pointer-events:none so they don't block the native drag.
-  // Double-click: JS handler for maximize toggle.
-  function _getTauriWindow() {
-    const T = window.__TAURI__;
-    if (!T) return null;
-    return T.window?.getCurrentWindow?.()
-        ?? T.window?.appWindow
-        ?? T.webviewWindow?.getCurrentWebviewWindow?.()
-        ?? null;
-  }
-  $('titlebar').addEventListener('dblclick', async () => {
-    const win = _getTauriWindow();
-    if (win?.toggleMaximize) { try { await win.toggleMaximize(); } catch(_) {} }
-    else { try { await window.__TAURI__?.core?.invoke('plugin:window|toggle_maximize'); } catch(_) {} }
-  });
-
   // Filter changes → full reprocess; bionic → re-render only
   [fParens, fTables, fFootnotes].forEach(cb => cb.addEventListener('change', () => { if (rawParas.length) processAndRender(); }));
   fBionic.addEventListener('change', () => {
@@ -1066,54 +1065,100 @@
   });
 
   // ══════════════════════════════════════════
-  //  BACKEND TTS (OpenAI + Kokoro via FastAPI)
+  //  CLIENT-SIDE TTS (Kokoro.js + OpenAI + Web Speech API)
   // ══════════════════════════════════════════
-  const API_BASE = window.__STILLREAD_BACKEND__ || 'http://localhost:8000';
   const isKokoro = () => voiceSelect.value === 'kokoro';
-  let backendOnline = false;
+  const isWebSpeech = () => voiceSelect.value === 'webspeech';
+  let kokoroReady = false;
 
-  // Wait for backend with retries (Kokoro init can take 60-90s in bundled app)
-  async function waitForBackend(maxRetries = 120, interval = 1000) {
-    for (let i = 0; i < maxRetries; i++) {
-      try {
-        const res = await fetch(`${API_BASE}/health`);
-        if (res.ok) return res.json();
-      } catch (_) {}
-      const secs = Math.round((i + 1) * interval / 1000);
-      bannerText.textContent = `Starting backend… ${secs}s`;
-      await new Promise(r => setTimeout(r, interval));
-    }
-    return null;
-  }
+  // ── Kokoro Web Worker ──
+  const kokoroWorker = new Worker('kokoro-worker.js', { type: 'module' });
+  let _kokoroId = 0;
+  const _kokoroPending = new Map(); // id → { resolve, reject }
 
   const kokoroOption = voiceSelect.querySelector('option[value="kokoro"]');
+  const modelProgress = $('model-progress');
+  const modelProgressFill = $('model-progress-fill');
+  const modelProgressText = $('model-progress-text');
 
   function setKokoroAvailable(available) {
     if (!kokoroOption) return;
+    kokoroReady = available;
     kokoroOption.disabled = !available;
     kokoroOption.textContent = available ? 'Kokoro (English)' : 'Kokoro (unavailable)';
-    // If currently selected kokoro but it's unavailable, switch to nova
     if (!available && isKokoro()) {
-      voiceSelect.value = 'nova';
+      voiceSelect.value = 'webspeech';
       updateSpeedControl();
     }
   }
 
-  // Health check on page load
-  (async function checkBackend() {
-    showInfo('Connecting to backend…');
-    const health = await waitForBackend();
-    hideBanner();
-    if (health) {
-      backendOnline = true;
-      setKokoroAvailable(!!health.kokoro_ready);
-      if (!health.kokoro_ready) showInfo('Kokoro model not loaded — ' + (health.kokoro_error || 'unknown error') + '. Only OpenAI voices available.');
-    } else {
-      backendOnline = false;
+  kokoroWorker.onmessage = (e) => {
+    const { type } = e.data;
+    if (type === 'progress') {
+      const p = e.data.progress;
+      modelProgress.style.display = '';
+      if (p && p.progress != null) {
+        const pct = Math.round(p.progress);
+        modelProgressFill.style.width = pct + '%';
+        modelProgressText.textContent = p.file
+          ? `Downloading model… ${pct}%`
+          : `Loading Kokoro TTS… ${pct}%`;
+      }
+    } else if (type === 'ready') {
+      modelProgress.style.display = 'none';
+      setKokoroAvailable(true);
+    } else if (type === 'error') {
+      modelProgress.style.display = 'none';
       setKokoroAvailable(false);
-      showError('Backend offline. Start it: cd backend && uvicorn main:app --reload --port 8000');
+      showInfo('Kokoro model failed to load: ' + e.data.error + '. Using browser voice.');
+    } else if (type === 'tts-done') {
+      const cb = _kokoroPending.get(e.data.id);
+      if (cb) { _kokoroPending.delete(e.data.id); cb.resolve(e.data.blob); }
+    } else if (type === 'tts-error') {
+      const cb = _kokoroPending.get(e.data.id);
+      if (cb) { _kokoroPending.delete(e.data.id); cb.reject(new Error(e.data.error)); }
     }
-  })();
+  };
+
+  // Skip button — stop loading, use browser voice
+  $('model-progress-skip').addEventListener('click', () => {
+    modelProgress.style.display = 'none';
+    setKokoroAvailable(false);
+    voiceSelect.value = 'webspeech';
+  });
+
+  function kokoroSynth(text, speed) {
+    return new Promise((resolve, reject) => {
+      const id = ++_kokoroId;
+      _kokoroPending.set(id, { resolve, reject });
+      kokoroWorker.postMessage({ id, text, voice: 'af_heart', speed });
+    });
+  }
+
+  // ── OpenAI TTS (direct from browser) ──
+  async function openaiSynth(text, voice, speed) {
+    const apiKey = getApiKey();
+    if (!apiKey) throw new Error('No API key – open ⚙ Settings to add your OpenAI key.');
+    const res = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'tts-1', input: text, voice, speed, response_format: 'mp3' }),
+    });
+    if (!res.ok) {
+      let d = res.statusText;
+      try { const b = await res.json(); d = b?.error?.message || d; } catch (_) {}
+      throw new Error(`OpenAI TTS ${res.status}: ${d}`);
+    }
+    return res.blob();
+  }
+
+  // ── Web Speech API ──
+  const webSpeechAvailable = 'speechSynthesis' in window;
+  const webSpeechOption = voiceSelect.querySelector('option[value="webspeech"]');
+  if (!webSpeechAvailable && webSpeechOption) {
+    webSpeechOption.disabled = true;
+    webSpeechOption.textContent = 'Browser Voice (unavailable)';
+  }
 
   const getSpeed = () => parseFloat(speedSlider.value) || 1.0;
   const getVoice = () => voiceSelect.value;
@@ -1121,8 +1166,11 @@
   function revokeMemCache() { for (const u of audioCache.values()) URL.revokeObjectURL(u); audioCache.clear(); }
 
   async function fetchAudio(text, spd) {
-    const voice = isKokoro() ? 'kokoro' : getVoice();
+    const voice = getVoice();
     const k = cKey(text, spd, voice);
+
+    // Web Speech API has its own playback path — no blob needed
+    if (isWebSpeech()) return null;
 
     // 1. Memory cache
     if (audioCache.has(k)) return audioCache.get(k);
@@ -1135,34 +1183,15 @@
       return url;
     }
 
-    // 3. Fetch from backend
-    let res;
+    // 3. Synthesize client-side
+    let blob;
     if (isKokoro()) {
-      // Kokoro native speed capped at 1.3x to preserve clarity;
-      // remaining speed handled via browser playbackRate in speakFrom()
       const kokoroSpd = Math.min(spd, 1.3);
-      res = await fetch(`${API_BASE}/tts/kokoro`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, voice: 'af_heart', speed: kokoroSpd }),
-      });
+      blob = await kokoroSynth(text, kokoroSpd);
     } else {
-      const apiKey = getApiKey();
-      if (!apiKey) throw new Error('No API key – open ⚙ Settings to add your OpenAI key.');
-      res = await fetch(`${API_BASE}/tts/openai`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
-        body: JSON.stringify({ text, voice, speed: spd }),
-      });
+      blob = await openaiSynth(text, voice, spd);
     }
 
-    if (!res.ok) {
-      let d = res.statusText;
-      try { const b = await res.json(); d = b?.detail || d; } catch (_) {}
-      throw new Error(`TTS ${res.status}: ${d}`);
-    }
-
-    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     audioCache.set(k, url);
     idbPut(k, blob); // fire-and-forget
@@ -1170,8 +1199,8 @@
   }
 
   function prefetchAhead(fromIdx) {
+    if (isWebSpeech()) return; // no prefetch for Web Speech
     const spd = getSpeed(), v = isKokoro() ? 'kokoro' : getVoice();
-    // Prefetch more at higher speeds (3 at 1x, up to 10 at 3x+)
     const count = Math.min(Math.max(3, Math.ceil(spd * 3)), 10);
     for (let i = fromIdx + 1; i <= fromIdx + count && i < sentences.length; i++) {
       if (!audioCache.has(cKey(sentences[i], spd, v))) fetchAudio(sentences[i], spd).catch(() => {});
@@ -1210,6 +1239,8 @@
   // ══════════════════════════════════════════
   //  PLAYBACK
   // ══════════════════════════════════════════
+  let currentUtterance = null; // for Web Speech API
+
   async function speakFrom(index) {
     if (index < 0 || index >= sentences.length) { stopPlayback(true); return; }
     // Skip table placeholders — just highlight and auto-advance
@@ -1221,11 +1252,46 @@
     }
     const session = ++playSession;
     if (currentAudio) { currentAudio.pause(); currentAudio.src = ''; currentAudio = null; }
+    if (currentUtterance) { speechSynthesis.cancel(); currentUtterance = null; }
     stopWordHighlight();
     currentIndex = index; isPlaying = true; isPaused = false;
     updateUI(); updateProgress(); highlightSentence(currentIndex);
     setSentenceFetching(currentIndex, true); hideBanner();
 
+    // ── Web Speech API path (no audio blob) ──
+    if (isWebSpeech()) {
+      setSentenceFetching(currentIndex, false);
+      const utt = new SpeechSynthesisUtterance(sentences[currentIndex]);
+      utt.rate = Math.max(0.1, Math.min(10, getSpeed()));
+      currentUtterance = utt;
+      // Word-level highlighting via boundary events
+      const sentElHL = textContent.querySelector(`[data-index="${currentIndex}"]`);
+      const wordEls = sentElHL ? sentElHL.querySelectorAll('.word') : [];
+      let wordIdx = 0;
+      if (wordEls.length) {
+        utt.onboundary = (ev) => {
+          if (ev.name === 'word' && wordIdx < wordEls.length) {
+            wordEls.forEach(w => w.classList.remove('whl'));
+            wordEls[wordIdx].classList.add('whl');
+            wordIdx++;
+          }
+        };
+      }
+      utt.onend = () => {
+        currentUtterance = null;
+        stopWordHighlight();
+        if (session === playSession && isPlaying) speakFrom(currentIndex + 1);
+      };
+      utt.onerror = (ev) => {
+        if (ev.error === 'canceled') return;
+        currentUtterance = null;
+        if (session === playSession) { showError(`Speech error: ${ev.error}`); isPlaying = false; updateUI(); }
+      };
+      speechSynthesis.speak(utt);
+      return;
+    }
+
+    // ── Audio blob path (Kokoro / OpenAI) ──
     let url;
     try { url = await fetchAudio(sentences[currentIndex], getSpeed()); }
     catch (err) {
@@ -1233,10 +1299,10 @@
       setSentenceFetching(currentIndex, false); isPlaying = false; isPaused = false; updateUI();
       showError(err.message);
       if (err.message.includes('No API key')) openSettingsModal();
-      // Kokoro failure → fallback to nova
+      // Kokoro failure → fallback to browser voice
       if (isKokoro()) {
-        showError('Kokoro failed: ' + err.message + ' — switching to nova.');
-        voiceSelect.value = 'nova'; updateSpeedControl();
+        showError('Kokoro failed: ' + err.message + ' — switching to Browser Voice.');
+        voiceSelect.value = 'webspeech'; updateSpeedControl();
       }
       return;
     }
@@ -1261,10 +1327,12 @@
 
   function pausePlayback() {
     if (currentAudio) currentAudio.pause();
+    if (currentUtterance) speechSynthesis.pause();
     if (wordAnimFrame) { cancelAnimationFrame(wordAnimFrame); wordAnimFrame = null; }
     isPaused = true; isPlaying = false; updateUI();
   }
   function resumePlayback() {
+    if (currentUtterance) { speechSynthesis.resume(); isPlaying = true; isPaused = false; updateUI(); return; }
     if (!currentAudio) { speakFrom(currentIndex); return; }
     currentAudio.play().catch(err => showError(`Resume: ${err.message}`));
     isPlaying = true; isPaused = false; updateUI();
@@ -1273,6 +1341,7 @@
   function stopPlayback(r) {
     ++playSession; stopWordHighlight();
     if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; }
+    if (currentUtterance) { speechSynthesis.cancel(); currentUtterance=null; }
     isPlaying=false; isPaused=false;
     if (r) { clearHighlight(); currentIndex=0; updateProgress(); }
     updateUI();
@@ -1301,6 +1370,7 @@
     updateSpeedDisplay();
     if (isPlaying || isPaused) {
       if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; }
+      if (currentUtterance) { speechSynthesis.cancel(); currentUtterance=null; }
       isPaused=false; speakFrom(currentIndex);
     }
   });
@@ -1375,7 +1445,11 @@
   voiceSelect.addEventListener('change', () => {
     updateSpeedControl();
     revokeMemCache();
-    if (isPlaying || isPaused) { if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; } isPaused=false; speakFrom(currentIndex); }
+    if (isPlaying || isPaused) {
+      if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; }
+      if (currentUtterance) { speechSynthesis.cancel(); currentUtterance=null; }
+      isPaused=false; speakFrom(currentIndex);
+    }
   });
 
   // ══════════════════════════════════════════
