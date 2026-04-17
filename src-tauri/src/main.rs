@@ -2,7 +2,7 @@
 pub fn run() {
     tauri::Builder::default()
         .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .expect("error while running StillRead");
 }
 
 fn main() {

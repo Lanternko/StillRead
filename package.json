@@ -1,11 +1,14 @@
 {
   "name": "stillread",
-  "version": "1.0.0",
+  "version": "1.2.0",
+  "private": true,
   "scripts": {
-    "clean": "rm -rf backend/build backend/dist src-tauri/target src-tauri/resources/stillread-backend src-tauri/binaries",
+    "clean": "rm -rf src-tauri/target src-tauri/gen",
+    "tauri:dev": "tauri dev",
+    "build:desktop": "tauri build",
     "tauri": "tauri"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2"
+    "@tauri-apps/cli": "^2.8.0"
   }
 }

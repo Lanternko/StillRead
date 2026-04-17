@@ -2,49 +2,47 @@
 
 ## What It Is
 
-StillRead is a free, open-source macOS desktop app for listening to academic papers and long-form PDFs. Upload a PDF, press play, and the app reads it sentence by sentence with word-level highlighting — so you can follow along, skip around, or just listen.
+StillRead is a free, open-source local desktop app for listening to academic papers and long-form PDFs.  
+Upload a PDF, press play, and it reads sentence by sentence with visual follow-along highlighting.
 
-No subscription. No cloud processing. Kokoro TTS runs entirely on your machine.
+No subscription. No Python backend. No account system.
 
 ---
 
-## UI/UX Design
+## Product Shape
 
 ### Layout
 
-The interface is split into three zones:
-
-```
+```text
 ┌─────────────────────────────────────────┐
-│  Header: logo | upload | settings       │
+│ Header: sidebar toggle | filename | UI  │
 ├──────────┬──────────────────────────────┤
-│  Chapter │  Reading area                │
-│  sidebar │  (sentences, headings)       │
-│  (TOC)   │                              │
+│ TOC rail │ Main reading area            │
+│ + filters│ (sentences, headings, text)  │
 ├──────────┴──────────────────────────────┤
-│  Playback toolbar                       │
+│ Floating playback toolbar               │
 └─────────────────────────────────────────┘
 ```
 
-### Design Principles
+### Design Language
 
-- **Calm and readable** — warm gold accents (`#c9a86c`) on a dark neutral background. Light mode available with a cream/tan palette.
-- **Content-first** — the reading area takes up most of the window. Controls stay out of the way at the bottom.
-- **Sentence-level focus** — only one sentence is highlighted at a time. Everything else recedes visually.
-- **No clutter** — filter options, font settings, and API keys are tucked behind toggles. The default view is clean.
+- **Light mode**: Cotton / marshmallow editorial palette
+- **Dark mode**: Nocturnal Archive
+- **Accent**: dusty rose / mauve instead of bright synthetic UI colors
+- **Mood**: soft, elegant, low-noise, reading-first
+- **Typography**: System font stacks (`ui-serif` for content, `ui-sans-serif` for UI) — no remote fonts, for fast cold start.
 
-### Theme
+Core light theme tokens currently used in [`src/index.html`](src/index.html):
 
-- Default: dark mode (warm off-black background, gold highlights)
-- Light mode available via toggle (top-right moon/sun icon)
-- Preference persists across sessions
+- Accent: `#785561`
+- Primary container: `#fed1df`
+- Base background: `#faf9fc`
 
-### Typography Controls
+Core dark theme tokens:
 
-Accessible via the **Aa** button (top-right):
-- Font size: 14–22px (default 17px)
-- Line height: 1.5–2.5 (default 1.95)
-- Changes apply immediately and persist
+- Accent: `#d1a7b4`
+- Base background: `#1a181b`
+- Surface: `#1e1c1f`
 
 ---
 
@@ -52,71 +50,44 @@ Accessible via the **Aa** button (top-right):
 
 ### PDF Parsing
 
-- Upload any `.pdf` — academic papers, books, articles
-- Extracts text with ligature normalization (`fi`, `fl`, `ffi`, etc.)
-- Detects headings automatically using font size, capitalization, and common patterns (`1.`, `2.1`, `Abstract`, `Introduction`, `References`, etc.)
-- Builds a table of contents from detected structure
+- Upload any PDF
+- Normalize ligatures and broken glyphs
+- Rejoin some hyphenated line-break words
+- Detect headings and nested numbered sections
+- Build a clickable TOC from those headings
 
-### Chapter Sidebar (TOC)
+### TTS Paths
 
-- Auto-generated from document headings (h1/h2/h3)
-- Hierarchical indentation
-- Click any chapter to jump instantly
-- Highlights current section as you read
+**Kokoro**
+- Runs in [`src/kokoro-worker.js`](src/kokoro-worker.js)
+- Uses ONNX/WASM runtime inside the local app webview
+- Downloads model on first use, then caches it locally
+- Warms the worker after model load to reduce first-play latency
 
-### Text-to-Speech
+**OpenAI TTS**
+- Optional
+- Called directly from the app webview
+- User key stays in localStorage and is only sent to OpenAI
 
-**Kokoro (default, free, local)**
-- Runs entirely on your Mac — no API key, no internet
-- 24kHz WAV audio, single English voice
-- Speed: 0.5×–4.0× (native up to 1.3×, browser playbackRate above that)
-- Starts automatically with the app
+**Browser Voice**
+- Zero-download fallback
+- Available immediately if Kokoro is skipped or unavailable
 
-**OpenAI TTS (optional)**
-- Requires your own API key (stored locally only, never sent to our servers)
-- 6 voices: alloy, echo, fable, onyx, nova, shimmer
-- Speed: 0.25×–4.0×
-- If Kokoro fails to load, app warns you and offers OpenAI as fallback
+### Reading Experience
 
-### Playback Controls
+- Sentence-level highlighting
+- Word-level highlighting during playback
+- Collapsible TOC rail
+- Bionic Reading toggle
+- Ignore parentheses / tables / footnotes
+- Speed presets and step controls
 
-- **Play / Pause** — large circular button, center of toolbar
-- **Previous / Next sentence** — skip backward or forward one sentence
-- **Speed slider** — 0.5×–4.0×, adjustable mid-playback
-- **Voice selector** — switch between Kokoro and OpenAI voices
-- **Mac media keys** — play/pause/skip work from keyboard or Touch Bar
-- **Progress counter** — shows current sentence / total sentences
+### Persistence
 
-### Word-Level Highlighting
-
-As audio plays, the current word lights up in the reading area. Synced via `requestAnimationFrame` for smooth animation. Pausing stops the highlight in place.
-
-### Content Filters
-
-Toggleable checkboxes that clean up the text before reading:
-
-| Filter | What it does |
-|--------|-------------|
-| Ignore `( )` | Strips parenthetical content — removes citation noise |
-| Ignore tables | Replaces numeric-heavy blocks with `[Table N]` placeholder |
-| Ignore footnotes / refs | Skips small-font bottom-of-page content |
-| Bionic Reading | Bolds the first ~45% of each word — aids focus and skimming |
-
-Filters apply in real-time without reloading the document.
-
-### Audio Caching
-
-- **Memory cache** — instant replay for recently heard sentences
-- **IndexedDB cache** — persists across sessions, up to 200 entries
-- Cache key includes voice, speed, and text — so changing settings correctly re-fetches
-- Auto-cleanup removes oldest entries when limit is reached
-
-### Settings
-
-- **OpenAI API key** — stored in browser localStorage only, never transmitted except directly to OpenAI
-- **Font size / line height** — persistent
-- **Theme** — persistent
-- **No account required** for any feature except OpenAI TTS
+- Theme preference in localStorage
+- Font controls in localStorage
+- OpenAI API key in localStorage
+- Audio cache in IndexedDB
 
 ---
 
@@ -124,27 +95,12 @@ Filters apply in real-time without reloading the document.
 
 | Layer | Technology |
 |-------|-----------|
-| Desktop shell | Tauri v2 (Rust) |
-| Frontend | HTML / CSS / JS (single file) |
-| PDF rendering | PDF.js |
-| Backend | Python 3.12, FastAPI |
-| Local TTS | Kokoro v0.9+ |
-| Distribution | macOS DMG (Apple Silicon) |
+| Main app | `src/index.html` |
+| Desktop shell | Tauri 2 |
+| Worker | `src/kokoro-worker.js` |
+| PDF parsing | Local PDF.js assets in `src/vendor/` |
+| Local TTS | `kokoro-js` |
+| Fallback TTS | Web Speech API |
+| Packaging | Tauri bundle (`dmg`) |
 
-The Python backend runs as a bundled sidecar binary — users don't need Python installed. The app manages the backend process lifecycle automatically (starts on launch, stops on quit).
-
----
-
-## Supported Platform
-
-- **macOS** — Apple Silicon (M1/M2/M3/M4)
-- Minimum macOS version: 12.0 (Monterey)
-- Intel Mac support: not currently available
-
----
-
-## Download
-
-[Latest release →](https://github.com/Lanternko/StillRead/releases/latest)
-
-Install: open the DMG, drag StillRead to Applications, launch from Spotlight or Launchpad.
+No Python backend or bundled sidecar are part of the current product architecture.

@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StillRead</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,700;1,400&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -41,7 +38,7 @@
     html, body { height:100%; }
     body {
       background:var(--bg-base); color:var(--text-primary);
-      font-family:'Noto Serif', Georgia, serif; font-weight:400;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; font-weight:400;
       display:flex; flex-direction:column; height:100vh; overflow:hidden;
       -webkit-font-smoothing:antialiased;
     }
@@ -55,8 +52,10 @@
       box-shadow:0 1px 0 var(--border);
       user-select:none; -webkit-user-select:none;
     }
-    #file-name { font-size:.78rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
-    #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
+    .desktop-spacer { display:none; width:66px; flex-shrink:0; }
+    body.desktop-app .desktop-spacer { display:block; }
+    #file-name { font-size:.78rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+    #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
     #loading.active { display:flex; }
     #upload-input { display:none; }
     .spin-ring { width:15px; height:15px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .75s linear infinite; flex-shrink:0; }
@@ -69,10 +68,10 @@
       width:30px; height:30px; background:transparent; color:var(--text-secondary);
       border:none; border-radius:9999px; cursor:pointer;
       transition:background .2s, color .2s; position:relative;
-      font-family:'Work Sans',sans-serif; font-size:.76rem; font-weight:600;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.76rem; font-weight:600;
     }
     .hd-icon-btn:hover { background:var(--accent-hover); color:var(--accent); }
-    #version-tag { font-size:.62rem; font-family:'JetBrains Mono',monospace; color:var(--text-secondary); opacity:.45; margin-right:2px; }
+    #version-tag { font-size:.62rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color:var(--text-secondary); opacity:.45; margin-right:2px; }
     #key-dot { position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%; background:transparent; }
     #key-dot.set { background:var(--success); }
 
@@ -96,7 +95,7 @@
     }
     #brand-area:hover { background:var(--accent-hover); }
     #brand-text {
-      font-family:'Noto Serif',Georgia,serif;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
       font-size:1.25rem; font-weight:700; color:var(--accent);
       letter-spacing:-0.01em; cursor:pointer;
     }
@@ -121,11 +120,11 @@
     }
     .popover.open { display:flex; }
     .pop-row { display:flex; align-items:center; gap:14px; }
-    .pop-label { font-size:.72rem; font-family:'Work Sans',sans-serif; font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; min-width:76px; }
+    .pop-label { font-size:.72rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; min-width:76px; }
     .pop-slider { -webkit-appearance:none; appearance:none; flex:1; height:3px; border-radius:2px; outline:none; cursor:pointer; background:var(--border); }
     .pop-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; }
     .pop-slider::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
-    .pop-val { font-family:'JetBrains Mono',monospace; font-size:.72rem; color:var(--accent); min-width:38px; text-align:right; }
+    .pop-val { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.72rem; color:var(--accent); min-width:38px; text-align:right; }
 
     /* ── MODAL ── */
     #modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.50); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
@@ -136,27 +135,27 @@
       display:flex; flex-direction:column; gap:18px;
       box-shadow:0 30px 80px var(--shadow-plum);
     }
-    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); font-family:'Work Sans',sans-serif; }
+    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .modal-title svg { color:var(--accent); }
-    .modal-field label { display:block; font-size:.72rem; font-family:'Work Sans',sans-serif; font-weight:500; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:.07em; }
+    .modal-field label { display:block; font-size:.72rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:.07em; }
     .modal-field input {
       width:100%; background:var(--bg-sidebar); color:var(--text-primary);
       border:none; border-radius:var(--radius); padding:11px 14px;
-      font-size:.88rem; font-family:'JetBrains Mono',monospace; outline:none;
+      font-size:.88rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; outline:none;
       transition:box-shadow .2s;
     }
     .modal-field input:focus { box-shadow:0 0 0 3px var(--accent-subtle); }
-    .modal-hint { font-size:.76rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); line-height:1.65; }
+    .modal-hint { font-size:.76rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); line-height:1.65; }
     .modal-hint a { color:var(--accent); }
     .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
-    .modal-btn { padding:9px 22px; border-radius:9999px; font-family:'Work Sans',sans-serif; font-size:.86rem; font-weight:500; cursor:pointer; border:none; transition:background .2s, opacity .2s; }
+    .modal-btn { padding:9px 22px; border-radius:9999px; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.86rem; font-weight:500; cursor:pointer; border:none; transition:background .2s, opacity .2s; }
     .modal-btn.cancel { background:var(--bg-sidebar); color:var(--text-secondary); }
     .modal-btn.cancel:hover { background:var(--bg-hover); color:var(--text-primary); }
     .modal-btn.save { background:var(--accent); color:var(--btn-play-text); font-weight:600; }
     .modal-btn.save:hover { filter:brightness(1.08); }
 
     /* ── BANNER ── */
-    #banner { display:none; padding:9px 24px; font-size:.81rem; font-family:'Work Sans',sans-serif; align-items:center; gap:9px; flex-shrink:0; }
+    #banner { display:none; padding:9px 24px; font-size:.81rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; align-items:center; gap:9px; flex-shrink:0; }
     #banner.visible { display:flex; }
     #banner.error { background:var(--error-bg); color:var(--error-text); }
     #banner.info  { background:var(--info-bg);  color:var(--info-text); }
@@ -167,10 +166,10 @@
     /* ── MODEL DOWNLOAD PROGRESS BAR ── */
     #model-progress { padding:8px 24px 8px 280px; flex-shrink:0; background:var(--info-bg); position:fixed; top:38px; left:0; right:0; z-index:45; }
     #model-progress-inner { display:flex; align-items:center; gap:12px; }
-    #model-progress-text { font-size:.79rem; font-family:'Work Sans',sans-serif; color:var(--info-text); white-space:nowrap; }
+    #model-progress-text { font-size:.79rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--info-text); white-space:nowrap; }
     #model-progress-bar { flex:1; height:6px; background:var(--accent-subtle); border-radius:9999px; overflow:hidden; }
     #model-progress-fill { height:100%; width:0%; background:var(--accent); border-radius:9999px; transition:width .3s ease; }
-    #model-progress-skip { background:none; border:none; color:var(--info-text); font-family:'Work Sans',sans-serif; font-size:.75rem; cursor:pointer; opacity:.7; white-space:nowrap; }
+    #model-progress-skip { background:none; border:none; color:var(--info-text); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.75rem; cursor:pointer; opacity:.7; white-space:nowrap; }
     #model-progress-skip:hover { opacity:1; text-decoration:underline; }
 
     /* ── APP LAYOUT ── */
@@ -191,7 +190,7 @@
     .sb-voice-select {
       width:100%; background:var(--bg-surface); color:var(--text-primary);
       border:none; border-radius:.75rem; padding:8px 10px;
-      font-family:'Work Sans',sans-serif; font-size:.8rem; cursor:pointer;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.8rem; cursor:pointer;
       outline:none; margin-top:6px;
       box-shadow:0 1px 4px var(--shadow-plum);
     }
@@ -203,7 +202,7 @@
       margin-bottom:10px;
     }
     .sb-label {
-      font-size:.62rem; font-family:'Work Sans',sans-serif; font-weight:600;
+      font-size:.62rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:600;
       color:var(--text-secondary); text-transform:uppercase; letter-spacing:.12em;
     }
     .toc-toggle {
@@ -220,7 +219,7 @@
     #chapter-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
     .nav-item {
       display:block; width:100%; text-align:left; background:none; border:none;
-      color:var(--text-secondary); font-family:'Work Sans',sans-serif; font-size:.76rem;
+      color:var(--text-secondary); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.76rem;
       line-height:1.45; padding:5px 4px; cursor:pointer;
       transition:background .12s, color .12s;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -231,15 +230,15 @@
     .nav-item.nav-h2 { padding-left:14px; }
     .nav-item.nav-h3 { padding-left:24px; font-size:.71rem; }
 
-    /* Filter bar inside sidebar — always visible regardless of .visible class */
+    /* Filter bar inside sidebar — always visible, sits at sidebar bottom */
     #filter-bar {
-      display:flex !important; flex-direction:column; gap:10px;
+      display:flex; flex-direction:column; gap:10px;
       padding:16px 18px; margin-top:auto;
     }
     .sb-divider {
       border:none; border-top:1px solid var(--border); margin:0 0 4px;
     }
-    .filter-item { display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.78rem; font-family:'Work Sans',sans-serif; color:var(--text-secondary); user-select:none; transition:color .12s; }
+    .filter-item { display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.78rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); user-select:none; transition:color .12s; }
     .filter-item:hover { color:var(--text-primary); }
     .filter-item input { position:absolute; opacity:0; width:0; height:0; }
     .cb-box { width:16px; height:16px; border:1.5px solid var(--border); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; transition:background .12s, border-color .12s; flex-shrink:0; position:relative; }
@@ -254,7 +253,7 @@
     #empty-state:hover { color:var(--accent); }
     #empty-state:hover svg { opacity:.32; }
     #empty-state svg { opacity:.18; transition:opacity .2s; }
-    #empty-state p { font-size:.95rem; font-family:'Work Sans',sans-serif; }
+    #empty-state p { font-size:.95rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     #text-content { display:none; max-width:720px; margin:0 auto; font-size:17px; line-height:1.95; color:var(--text-primary); }
     #text-content .para { margin-bottom:1.2em; }
     #text-content .para:last-child { margin-bottom:0; }
@@ -287,7 +286,7 @@
 
     .dim { opacity:.35; }
     .sentence.table-ph { display:block; padding:12px 16px; margin:.6em 0; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.9em; font-style:italic; text-align:center; }
-    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.83rem; font-family:'Work Sans',sans-serif; font-weight:500; cursor:pointer; user-select:none; transition:background .15s; }
+    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.83rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; cursor:pointer; user-select:none; transition:background .15s; }
     .refs-summary:hover { background:var(--bg-hover); }
     .refs-summary svg { transition:transform .2s; flex-shrink:0; }
     .refs-summary.expanded svg { transform:rotate(90deg); }
@@ -341,7 +340,7 @@
     .tb-voice-select {
       background:transparent; color:var(--text-secondary);
       border:none; border-radius:.75rem; padding:4px 6px;
-      font-family:'Work Sans',sans-serif; font-size:.78rem; cursor:pointer; outline:none;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.78rem; cursor:pointer; outline:none;
       transition:color .15s; max-width:130px;
     }
     .tb-voice-select:hover, .tb-voice-select:focus { color:var(--text-primary); }
@@ -358,7 +357,7 @@
     .speed-step-btn:active { transform:scale(.92); }
     /* Speed value display */
     .speed-val-display {
-      font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--accent);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.82rem; color:var(--accent);
       min-width:40px; text-align:center; white-space:nowrap;
       cursor:pointer; padding:3px 6px; border-radius:.5rem;
       transition:background .15s;
@@ -367,7 +366,7 @@
     /* Progress counter — fixed bottom-right */
     .sb-progress {
       position:fixed; bottom:24px; right:20px; z-index:90;
-      font-family:'JetBrains Mono',monospace; font-size:.68rem;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.68rem;
       color:var(--text-secondary); white-space:nowrap;
       opacity:.55; pointer-events:none;
     }
@@ -386,7 +385,7 @@
     }
     #speed-preset-popup.open { display:flex; }
     .sp-preset {
-      font-family:'JetBrains Mono',monospace; font-size:.76rem;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.76rem;
       color:var(--text-secondary); background:none; border:none;
       padding:5px 10px; border-radius:.5rem; cursor:pointer;
       text-align:center; white-space:nowrap;
@@ -399,7 +398,8 @@
 <body>
 
 <!-- Titlebar: app header bar -->
-<div id="titlebar">
+<div id="titlebar" data-tauri-drag-region>
+  <div class="desktop-spacer" data-tauri-drag-region></div>
   <button id="btn-toc" title="Toggle sidebar">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
   </button>
@@ -540,11 +540,13 @@
 <!-- Progress counter: fixed bottom-right -->
 <span id="progress-info" class="sb-progress">–</span>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="./vendor/pdf.min.js"></script>
 <script>
 (function () {
   'use strict';
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const isDesktopApp = Boolean(window.__TAURI__ || window.__TAURI_INTERNALS__);
+  if (isDesktopApp) document.body.classList.add('desktop-app');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js';
 
   // ══════════════════════════════════════════
   //  STATE
@@ -568,7 +570,7 @@
   const btnSettings=$('btn-settings'), keyDot=$('key-dot');
   const modalOverlay=$('modal-overlay'), apiKeyInput=$('api-key-input'), modalCancel=$('modal-cancel'), modalSave=$('modal-save');
   const bannerEl=$('banner'), bannerIcon=$('banner-icon'), bannerText=$('banner-text'), bannerClose=$('banner-close');
-  const filterBar=$('filter-bar'), fParens=$('filter-parens'), fTables=$('filter-tables'), fFootnotes=$('filter-footnotes'), fBionic=$('filter-bionic');
+  const fParens=$('filter-parens'), fTables=$('filter-tables'), fFootnotes=$('filter-footnotes'), fBionic=$('filter-bionic');
   const btnTextSettings=$('btn-text-settings'), textPopover=$('text-popover');
   const popFontSize=$('pop-fontsize'), popFontSizeVal=$('pop-fontsize-val');
   const popLineHeight=$('pop-lineheight'), popLineHeightVal=$('pop-lineheight-val');
@@ -587,7 +589,6 @@
   const showError = m => showBanner(m, 'error');
   const showInfo  = m => showBanner(m, 'info');
   const hideBanner = () => { bannerEl.className = ''; };
-  const hideError = hideBanner;
   bannerClose.addEventListener('click', hideBanner);
 
   // ══════════════════════════════════════════
@@ -828,7 +829,7 @@
     stopPlayback(true); revokeMemCache(); rawParas = []; refsStartRawIdx = -1;
     fileNameEl.textContent = file.name; loadingEl.classList.add('active');
     textContent.style.display = 'none'; textContent.innerHTML = '';
-    emptyState.style.display = 'flex'; filterBar.classList.remove('visible'); hideBanner();
+    emptyState.style.display = 'flex'; hideBanner();
 
     try {
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -903,7 +904,7 @@
       refsStartRawIdx = -1;
       for (let i = 0; i < rawParas.length; i++) { if (isRefsHead(rawParas[i].text)) { refsStartRawIdx = i; break; } }
 
-      loadingEl.classList.remove('active'); filterBar.classList.add('visible');
+      loadingEl.classList.remove('active');
       processAndRender();
     } catch (err) {
       loadingEl.classList.remove('active');
@@ -919,13 +920,15 @@
     stopPlayback(true); revokeMemCache();
     const ip = fParens.checked, it = fTables.checked, ifn = fFootnotes.checked;
     sentences = []; displayInfo = []; paraBlocks = [];
-    let tc = 0, inRefs = false, refCnt = 0;
-    if (refsStartRawIdx >= 0) for (let i = refsStartRawIdx + 1; i < rawParas.length; i++) refCnt++;
+    let tc = 0, inRefs = false;
+    const refCnt = refsStartRawIdx >= 0 ? rawParas.length - refsStartRawIdx - 1 : 0;
 
     for (let ri = 0; ri < rawParas.length; ri++) {
       const para = rawParas[ri], heading = classifyPara(para), isRH = isRefsHead(para.text);
       if (isRH) inRefs = true;
-      if (ifn && !isRH && isLikelyFootnote(para)) continue;
+      // When "Ignore footnotes / refs" is on, drop the whole refs section (heading + entries).
+      if (ifn && inRefs) continue;
+      if (ifn && isLikelyFootnote(para)) continue;
 
       if (isRH) {
         const idx = sentences.length; sentences.push(para.text); displayInfo.push({ text: para.text, dimParens: false });
@@ -933,7 +936,6 @@
         paraBlocks.push({ type: 'refs-summary', sentIndices: [], refCount: refCnt }); continue;
       }
       if (inRefs && ri > refsStartRawIdx) {
-        if (ifn) continue;
         const ss = splitIntoSentences(para.text); if (!ss.length) continue;
         const ii = []; for (const s of ss) { const idx = sentences.length; sentences.push(s); displayInfo.push({ text: s, dimParens: false }); ii.push(idx); }
         paraBlocks.push({ type: 'ref-entry', sentIndices: ii }); continue;
@@ -1080,6 +1082,32 @@
   const modelProgress = $('model-progress');
   const modelProgressFill = $('model-progress-fill');
   const modelProgressText = $('model-progress-text');
+  let kokoroWarm = false;
+  let kokoroWarmStarted = false;
+  let kokoroWarmTimer = null;
+
+  function showModelProgress(text, percent) {
+    modelProgress.style.display = '';
+    modelProgressText.textContent = text;
+    if (typeof percent === 'number') {
+      modelProgressFill.style.width = `${percent}%`;
+    }
+  }
+
+  function hideModelProgress() {
+    modelProgress.style.display = 'none';
+  }
+
+  function requestKokoroWarmup() {
+    if (!kokoroReady || kokoroWarm || kokoroWarmStarted) return;
+    kokoroWarmStarted = true;
+    kokoroWarmTimer = setTimeout(() => {
+      kokoroWarmTimer = null;
+      hideModelProgress();
+      showInfo('Kokoro 已載入，正在背景預熱。你現在可以直接播放，第一句可能稍慢。');
+    }, 6000);
+    kokoroWorker.postMessage({ type: 'warmup' });
+  }
 
   function setKokoroAvailable(available) {
     if (!kokoroOption) return;
@@ -1096,21 +1124,38 @@
     const { type } = e.data;
     if (type === 'progress') {
       const p = e.data.progress;
-      modelProgress.style.display = '';
       if (p && p.progress != null) {
         const pct = Math.round(p.progress);
-        modelProgressFill.style.width = pct + '%';
-        modelProgressText.textContent = p.file
+        showModelProgress(
+          p.file
           ? `Downloading model… ${pct}%`
-          : `Loading Kokoro TTS… ${pct}%`;
+          : `Loading Kokoro TTS… ${pct}%`,
+          pct
+        );
       }
     } else if (type === 'ready') {
-      modelProgress.style.display = 'none';
       setKokoroAvailable(true);
+      hideModelProgress();
+      requestKokoroWarmup();
+    } else if (type === 'warmup-done') {
+      if (kokoroWarmTimer) {
+        clearTimeout(kokoroWarmTimer);
+        kokoroWarmTimer = null;
+      }
+      kokoroWarm = true;
+      kokoroWarmStarted = false;
     } else if (type === 'error') {
-      modelProgress.style.display = 'none';
+      hideModelProgress();
       setKokoroAvailable(false);
       showInfo('Kokoro model failed to load: ' + e.data.error + '. Using browser voice.');
+    } else if (type === 'warmup-error') {
+      if (kokoroWarmTimer) {
+        clearTimeout(kokoroWarmTimer);
+        kokoroWarmTimer = null;
+      }
+      hideModelProgress();
+      kokoroWarmStarted = false;
+      showInfo('Kokoro loaded, but warmup failed. First sentence may be slower.');
     } else if (type === 'tts-done') {
       const cb = _kokoroPending.get(e.data.id);
       if (cb) { _kokoroPending.delete(e.data.id); cb.resolve(e.data.blob); }
@@ -1122,9 +1167,15 @@
 
   // Skip button — stop loading, use browser voice
   $('model-progress-skip').addEventListener('click', () => {
-    modelProgress.style.display = 'none';
+    if (kokoroWarmTimer) {
+      clearTimeout(kokoroWarmTimer);
+      kokoroWarmTimer = null;
+    }
+    hideModelProgress();
     setKokoroAvailable(false);
     voiceSelect.value = 'webspeech';
+    kokoroWarm = false;
+    kokoroWarmStarted = false;
   });
 
   function kokoroSynth(text, speed) {
@@ -1354,15 +1405,13 @@
   btnPlay.addEventListener('click', () => { if (!sentences.length) return; if (isPlaying) pausePlayback(); else if (isPaused) resumePlayback(); else speakFrom(currentIndex); });
   btnPrev.addEventListener('click', () => {
     if (!sentences.length) return;
-    const prev = Math.max(0, currentIndex - 1);
-    stopPlayback(false); currentIndex = prev; updateProgress(); highlightSentence(prev);
-    if (isPlaying || isPaused) speakFrom(prev); else speakFrom(prev);
+    stopPlayback(false);
+    speakFrom(Math.max(0, currentIndex - 1));
   });
   btnNext.addEventListener('click', () => {
     if (!sentences.length) return;
-    const next = Math.min(sentences.length - 1, currentIndex + 1);
-    stopPlayback(false); currentIndex = next; updateProgress(); highlightSentence(next);
-    speakFrom(next);
+    stopPlayback(false);
+    speakFrom(Math.min(sentences.length - 1, currentIndex + 1));
   });
 
   speedSlider.addEventListener('input', updateSpeedDisplay);
