@@ -9,8 +9,6 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-set-fullscreen",
     "core:window:allow-is-maximized",
-    "core:webview:default",
-    "shell:allow-execute",
-    "shell:allow-kill"
+    "core:webview:default"
   ]
 }

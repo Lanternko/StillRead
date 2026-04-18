@@ -2,20 +2,23 @@
 
 ## Project Identity
 
-- **Name**: StillRead (formerly FlashRead — do NOT introduce any "FlashRead" references)
+- **Name**: StillRead
 - **Repo**: https://github.com/Lanternko/StillRead
-- **What it does**: Free, open-source macOS desktop app that reads academic papers and long-form PDFs aloud, sentence by sentence, with word-level highlighting. Kokoro TTS runs locally — no subscription, no cloud.
+- **Current app shape**: Local desktop app built with Tauri. No Python backend, no sidecar server.
+- **Main frontend entry**: `src/index.html`
+- **Worker entry**: `src/kokoro-worker.js`
+- **Desktop shell**: `src-tauri/src/main.rs`
+- **Legacy note**: `FlashRead.html` and `backend/` are historical paths and should stay out of the active codebase.
 
 ---
 
 ## Versioning & Branching
 
-- **Version format**: Two-segment — `v1.0`, `v1.0a`, `v1.0b`, … then `v1.1`. Never three-segment (`1.0.0`).
-- **Bug fix versioning**: After each bug fix, append the next alphabet letter to the current version (e.g. `v1.1` → `v1.1a` → `v1.1b` → …). Roll to the next minor version (e.g. `v1.2`) only for feature releases.
-- **Main branch**: Stable releases only. Every merge to `main` should be shippable.
-- **Feature / fix branches**: All development happens on branches (e.g. `fix/stitch1-redesign`, `feat/kokoro-onnx`). Merge to `main` when stable.
-- **Commit language**: English. Keep messages concise, focus on "why" not "what".
-- **Solo developer pace**: Don't over-engineer version numbers or changelogs. Keep it lean.
+- **Version format**: Two-segment, with optional suffix letters for quick fixes: `v1.2`, `v1.2a`, `v1.2b`.
+- **Commit language**: English.
+- **Current active line**: `v1.2` web app.
+- **Main branch rule**: `main` should remain shippable.
+- **Feature branches**: Use descriptive names such as `feat/web-app`, `fix/toc-splitting`, `fix/kokoro-worker`.
 
 ---
 
@@ -23,78 +26,73 @@
 
 | Layer | Technology |
 |-------|-----------|
-| Desktop shell | Tauri v2 (Rust) |
-| Frontend | Single-file HTML / CSS / JS (`src/index.html`) |
-| PDF parsing | PDF.js (CDN) |
-| Backend sidecar | Python 3.12 + FastAPI (`backend/`) |
-| Local TTS | Kokoro v0.9+ (bundled as `stillread-backend`) |
-| Optional TTS | OpenAI TTS (user brings own API key) |
-| Platform | macOS Apple Silicon (M1–M4), minimum macOS 12.0 |
-| Distribution | DMG |
+| Frontend | Single-file HTML / CSS / JS in `src/index.html` |
+| Desktop shell | Tauri 2 |
+| PDF parsing | Local PDF.js assets in `src/vendor/` |
+| Local TTS | `kokoro-js` in `src/kokoro-worker.js` |
+| Local model runtime | ONNX/WASM in worker |
+| Optional TTS | OpenAI TTS, called directly from app webview |
+| Fallback TTS | Web Speech API |
+| Persistence | `localStorage` + IndexedDB |
+| Packaging | `npm run build:desktop` |
 
 ---
 
 ## Architecture Rules
 
-- **Single-file frontend**: All HTML, CSS, and JS live in `src/index.html`. No build step, no framework, no bundler. Keep it that way.
-- **Sidecar backend**: The Python FastAPI server is packaged as a standalone binary (`src-tauri/resources/stillread-backend`). Users never need Python installed.
-- **Tauri v2 overlay titlebar**: `titleBarStyle: "overlay"` + `hiddenTitle: true` in `tauri.conf.json`. The whole `#titlebar` div has `data-tauri-drag-region`. Interactive children use `-webkit-app-region: no-drag`.
-- **No external JS dependencies** in the frontend (except PDF.js via CDN).
-- **LocalStorage only** for user preferences (theme, font size, API key). Never send user data to our servers.
+- **Single main document**: The main app UI lives in `src/index.html`.
+- **One allowed split-out JS file**: `src/kokoro-worker.js` exists on purpose so Kokoro inference stays off the main thread.
+- **Thin desktop shell**: Keep Tauri thin. Do not reintroduce Python, PyInstaller, sidecars, localhost APIs, or bundled ML runtimes.
+- **No heavy build chain**: Keep the repo simple; avoid bundlers or framework migration.
+- **No framework migration**: No React, Vue, Svelte, Tailwind, or bundler-heavy rewrite.
+- **Desktop-first**: Optimize for local desktop startup, stable playback, and small release size.
+- **Direct OpenAI calls only**: User API keys may only be sent directly to OpenAI.
 
 ---
 
-## Core Product Features
+## UI Language
 
-### PDF → Sentences
-Upload any PDF. The app extracts text with ligature normalization, detects headings (font size, numbering patterns, common titles), and builds a navigable Table of Contents.
-
-### Text-to-Speech
-- **Kokoro** (default, free, local): Runs entirely on-device. 24kHz WAV. English voice `af_heart`.
-- **OpenAI TTS** (optional fallback): 6 voices. Requires user's own API key stored in localStorage.
-- Speed: 0.5×–4.0×. Click ± for 0.1× steps. Click the speed number for preset popup. Long-press ± for rapid change.
-
-### Reading Experience
-- **Sentence-level highlighting**: One sentence active at a time, everything else dims.
-- **Word-level highlighting**: Current word lights up in sync with audio via `requestAnimationFrame`.
-- **Spacebar** toggles play/pause. Mac media keys supported via MediaSession API.
-- **Content filters**: Ignore parentheses, tables, footnotes/refs. Bionic Reading mode. All togglable in real-time.
-
-### Audio Caching
-- In-memory cache for instant replay of recent sentences.
-- IndexedDB persistent cache (up to 200 entries). Cache key includes voice + speed + text.
+- **Light mode direction**: Cotton / marshmallow palette. Use dusty rose accent `#785561`, cotton pink container `#fed1df`, pale editorial background `#faf9fc`.
+- **Dark mode direction**: Nocturnal Archive. Use deep plum neutrals with mauve accent `#d1a7b4`.
+- **Typography**: Prefer system font stacks for startup speed; only add remote fonts with strong justification.
+- **Feel**: Calm, editorial, soft, minimal, but not sterile.
+- **No borders by default**: Prefer layered surfaces, blur, tonal contrast, and spacing.
+- **Primary layout**: Top app header, collapsible left TOC rail, main reading column, floating bottom pill toolbar.
+- **Motion**: Keep transitions subtle and purposeful.
 
 ---
 
-## UI/UX Design Principles
+## Product Behaviors To Preserve
 
-- **"The Weightless Editorial"** — Light mode default. Dusty rose accent (`#785561`), plum containers (`#fed1df`), Noto Serif + Work Sans fonts.
-- **Dark mode available** — Warm off-black (`#1a1814`) with gold accents (`#c9a86c`). Toggle via sun/moon icon. Preference persists.
-- **Content-first**: Reading area takes maximum space. Controls are minimal and peripheral.
-- **No borders**: Boundaries via background shifts and negative space, not 1px lines.
-- **Glassmorphism**: Titlebar and floating toolbar use `backdrop-filter: blur(20px)` with semi-transparent backgrounds.
-- **Floating pill toolbar**: Fixed at bottom center, `border-radius: 9999px`. Play button is semi-transparent (`opacity: 0.72`), full opacity on hover.
-- **Collapsible sidebar**: 260px wide, animated collapse. Toggle button always visible in titlebar. When collapsed, "StillRead" brand label appears below titlebar as upload trigger.
+- Upload a PDF and extract readable text blocks.
+- Build a TOC from detected headings.
+- Read sentence-by-sentence with current sentence emphasis.
+- Support word-level highlight during playback when audio timing allows.
+- Offer three TTS paths:
+  - Kokoro in `src/kokoro-worker.js`
+  - OpenAI TTS direct from browser
+  - Browser Voice fallback
+- Cache generated audio in memory and IndexedDB.
+- Warm the Kokoro worker after model load so first playback is less abrupt.
+- Persist theme, font settings, and API key locally.
 
 ---
 
 ## Coding Style
 
-- **CSS variables** for all colors/spacing — defined in `:root` (dark) and `:root.light` (light).
-- **No CSS frameworks**. Hand-written CSS only.
-- **`$` helper**: `const $ = id => document.getElementById(id);` — use this for all DOM lookups.
-- **Event delegation** where possible. Keep JS flat (no classes, no modules — it's all in one IIFE).
-- **Preserve existing JS** when making CSS/HTML changes. Target edits surgically — don't rewrite working functions.
-- **Font stack**: `'Noto Serif', Georgia, serif` for body text. `'Work Sans', sans-serif` for UI labels. `'JetBrains Mono', monospace` for code/numbers.
+- Use CSS variables for palette and spacing.
+- Keep DOM access simple; the `$` helper is preferred.
+- Keep JavaScript flat and readable.
+- Make surgical edits; don't rewrite stable sections without reason.
+- Prefer local assets over runtime CDNs for core paths.
+- When changing UI, update the matching docs if the visual language changes materially.
 
 ---
 
-## What NOT to Do
+## What Not To Do
 
-- Don't add npm packages to the frontend. No React, no Svelte, no Tailwind.
-- Don't create separate `.css` or `.js` files. Everything stays in `index.html`.
-- Don't use three-segment version numbers.
-- Don't push directly to `main` without confirming stability.
-- Don't add borders — use background shifts, tonal nesting, or spacing.
-- Don't use pure white `#FFFFFF` in dark mode.
-- Don't transmit the OpenAI API key anywhere except directly to OpenAI's endpoint.
+- Don't reintroduce `FlashRead` naming in active UI or docs except when explicitly documenting history.
+- Don't add a Python backend or sidecar.
+- Don't move logic into multiple app files unless there is a clear runtime reason like the current Web Worker.
+- Don't add unrelated tooling just to support a simple desktop app.
+- Don't describe the app as a pure browser app in current docs.
