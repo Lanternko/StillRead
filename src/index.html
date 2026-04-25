@@ -7,6 +7,16 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* ── FONT STACKS (system, no remote) ── */
+    :root {
+      --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      --font-sans:  ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono:  ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      /* Reserved horizontal space for the fixed brand-area (sidebar). */
+      --brand-pad: 280px;
+    }
+    body.sidebar-collapsed { --brand-pad: 24px; }
+
     /* ── DARK MODE — "The Nocturnal Archive" (midnight plum + dusty rose) ── */
     :root {
       --bg-base:#1a181b; --bg-surface:#1e1c1f; --bg-sidebar:#242226; --bg-hover:#2d2a2f;
@@ -38,7 +48,7 @@
     html, body { height:100%; }
     body {
       background:var(--bg-base); color:var(--text-primary);
-      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; font-weight:400;
+      font-family:var(--font-serif); font-weight:400;
       display:flex; flex-direction:column; height:100vh; overflow:hidden;
       -webkit-font-smoothing:antialiased;
     }
@@ -54,8 +64,8 @@
     }
     .desktop-spacer { display:none; width:66px; flex-shrink:0; }
     body.desktop-app .desktop-spacer { display:block; }
-    #file-name { font-size:.78rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
-    #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
+    #file-name { font-size:.78rem; font-family:var(--font-sans); color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+    #loading { display:none; align-items:center; gap:9px; font-size:.79rem; font-family:var(--font-sans); color:var(--text-secondary); white-space:nowrap; flex-shrink:0; }
     #loading.active { display:flex; }
     #upload-input { display:none; }
     .spin-ring { width:15px; height:15px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .75s linear infinite; flex-shrink:0; }
@@ -68,10 +78,10 @@
       width:30px; height:30px; background:transparent; color:var(--text-secondary);
       border:none; border-radius:9999px; cursor:pointer;
       transition:background .2s, color .2s; position:relative;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.76rem; font-weight:600;
+      font-family:var(--font-sans); font-size:.76rem; font-weight:600;
     }
     .hd-icon-btn:hover { background:var(--accent-hover); color:var(--accent); }
-    #version-tag { font-size:.62rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color:var(--text-secondary); opacity:.45; margin-right:2px; }
+    #version-tag { font-size:.62rem; font-family:var(--font-mono); color:var(--text-secondary); opacity:.45; margin-right:2px; }
     #key-dot { position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%; background:transparent; }
     #key-dot.set { background:var(--success); }
 
@@ -95,7 +105,7 @@
     }
     #brand-area:hover { background:var(--accent-hover); }
     #brand-text {
-      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      font-family:var(--font-serif);
       font-size:1.25rem; font-weight:700; color:var(--accent);
       letter-spacing:-0.01em; cursor:pointer;
     }
@@ -120,11 +130,11 @@
     }
     .popover.open { display:flex; }
     .pop-row { display:flex; align-items:center; gap:14px; }
-    .pop-label { font-size:.72rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; min-width:76px; }
+    .pop-label { font-size:.72rem; font-family:var(--font-sans); font-weight:500; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.07em; white-space:nowrap; min-width:76px; }
     .pop-slider { -webkit-appearance:none; appearance:none; flex:1; height:3px; border-radius:2px; outline:none; cursor:pointer; background:var(--border); }
     .pop-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; }
     .pop-slider::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--accent); border:none; cursor:pointer; }
-    .pop-val { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.72rem; color:var(--accent); min-width:38px; text-align:right; }
+    .pop-val { font-family:var(--font-mono); font-size:.72rem; color:var(--accent); min-width:38px; text-align:right; }
 
     /* ── MODAL ── */
     #modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.50); z-index:200; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
@@ -135,27 +145,27 @@
       display:flex; flex-direction:column; gap:18px;
       box-shadow:0 30px 80px var(--shadow-plum);
     }
-    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .modal-title { display:flex; align-items:center; gap:10px; font-size:1rem; font-weight:600; color:var(--text-primary); font-family:var(--font-sans); }
     .modal-title svg { color:var(--accent); }
-    .modal-field label { display:block; font-size:.72rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:.07em; }
+    .modal-field label { display:block; font-size:.72rem; font-family:var(--font-sans); font-weight:500; color:var(--text-secondary); margin-bottom:8px; text-transform:uppercase; letter-spacing:.07em; }
     .modal-field input {
       width:100%; background:var(--bg-sidebar); color:var(--text-primary);
       border:none; border-radius:var(--radius); padding:11px 14px;
-      font-size:.88rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; outline:none;
+      font-size:.88rem; font-family:var(--font-mono); outline:none;
       transition:box-shadow .2s;
     }
     .modal-field input:focus { box-shadow:0 0 0 3px var(--accent-subtle); }
-    .modal-hint { font-size:.76rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); line-height:1.65; }
+    .modal-hint { font-size:.76rem; font-family:var(--font-sans); color:var(--text-secondary); line-height:1.65; }
     .modal-hint a { color:var(--accent); }
     .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
-    .modal-btn { padding:9px 22px; border-radius:9999px; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.86rem; font-weight:500; cursor:pointer; border:none; transition:background .2s, opacity .2s; }
+    .modal-btn { padding:9px 22px; border-radius:9999px; font-family:var(--font-sans); font-size:.86rem; font-weight:500; cursor:pointer; border:none; transition:background .2s, opacity .2s; }
     .modal-btn.cancel { background:var(--bg-sidebar); color:var(--text-secondary); }
     .modal-btn.cancel:hover { background:var(--bg-hover); color:var(--text-primary); }
     .modal-btn.save { background:var(--accent); color:var(--btn-play-text); font-weight:600; }
     .modal-btn.save:hover { filter:brightness(1.08); }
 
     /* ── BANNER ── */
-    #banner { display:none; padding:9px 24px; font-size:.81rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; align-items:center; gap:9px; flex-shrink:0; }
+    #banner { display:none; padding:9px 24px 9px var(--brand-pad); font-size:.81rem; font-family:var(--font-sans); align-items:center; gap:9px; flex-shrink:0; }
     #banner.visible { display:flex; }
     #banner.error { background:var(--error-bg); color:var(--error-text); }
     #banner.info  { background:var(--info-bg);  color:var(--info-text); }
@@ -164,12 +174,12 @@
     #banner .spin-ring { border-top-color:currentColor; width:13px; height:13px; }
 
     /* ── MODEL DOWNLOAD PROGRESS BAR ── */
-    #model-progress { padding:8px 24px 8px 280px; flex-shrink:0; background:var(--info-bg); position:fixed; top:38px; left:0; right:0; z-index:45; }
+    #model-progress { padding:8px 24px 8px var(--brand-pad); flex-shrink:0; background:var(--info-bg); position:fixed; top:38px; left:0; right:0; z-index:45; }
     #model-progress-inner { display:flex; align-items:center; gap:12px; }
-    #model-progress-text { font-size:.79rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--info-text); white-space:nowrap; }
+    #model-progress-text { font-size:.79rem; font-family:var(--font-sans); color:var(--info-text); white-space:nowrap; }
     #model-progress-bar { flex:1; height:6px; background:var(--accent-subtle); border-radius:9999px; overflow:hidden; }
     #model-progress-fill { height:100%; width:0%; background:var(--accent); border-radius:9999px; transition:width .3s ease; }
-    #model-progress-skip { background:none; border:none; color:var(--info-text); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.75rem; cursor:pointer; opacity:.7; white-space:nowrap; }
+    #model-progress-skip { background:none; border:none; color:var(--info-text); font-family:var(--font-sans); font-size:.75rem; cursor:pointer; opacity:.7; white-space:nowrap; }
     #model-progress-skip:hover { opacity:1; text-decoration:underline; }
 
     /* ── APP LAYOUT ── */
@@ -190,7 +200,7 @@
     .sb-voice-select {
       width:100%; background:var(--bg-surface); color:var(--text-primary);
       border:none; border-radius:.75rem; padding:8px 10px;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.8rem; cursor:pointer;
+      font-family:var(--font-sans); font-size:.8rem; cursor:pointer;
       outline:none; margin-top:6px;
       box-shadow:0 1px 4px var(--shadow-plum);
     }
@@ -202,7 +212,7 @@
       margin-bottom:10px;
     }
     .sb-label {
-      font-size:.62rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:600;
+      font-size:.62rem; font-family:var(--font-sans); font-weight:600;
       color:var(--text-secondary); text-transform:uppercase; letter-spacing:.12em;
     }
     .toc-toggle {
@@ -219,7 +229,7 @@
     #chapter-nav::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
     .nav-item {
       display:block; width:100%; text-align:left; background:none; border:none;
-      color:var(--text-secondary); font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.76rem;
+      color:var(--text-secondary); font-family:var(--font-sans); font-size:.76rem;
       line-height:1.45; padding:5px 4px; cursor:pointer;
       transition:background .12s, color .12s;
       white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
@@ -238,7 +248,7 @@
     .sb-divider {
       border:none; border-top:1px solid var(--border); margin:0 0 4px;
     }
-    .filter-item { display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.78rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:var(--text-secondary); user-select:none; transition:color .12s; }
+    .filter-item { display:flex; align-items:center; gap:9px; cursor:pointer; font-size:.78rem; font-family:var(--font-sans); color:var(--text-secondary); user-select:none; transition:color .12s; }
     .filter-item:hover { color:var(--text-primary); }
     .filter-item input { position:absolute; opacity:0; width:0; height:0; }
     .cb-box { width:16px; height:16px; border:1.5px solid var(--border); border-radius:4px; display:inline-flex; align-items:center; justify-content:center; transition:background .12s, border-color .12s; flex-shrink:0; position:relative; }
@@ -253,7 +263,7 @@
     #empty-state:hover { color:var(--accent); }
     #empty-state:hover svg { opacity:.32; }
     #empty-state svg { opacity:.18; transition:opacity .2s; }
-    #empty-state p { font-size:.95rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    #empty-state p { font-size:.95rem; font-family:var(--font-sans); }
     #text-content { display:none; max-width:720px; margin:0 auto; font-size:17px; line-height:1.95; color:var(--text-primary); }
     #text-content .para { margin-bottom:1.2em; }
     #text-content .para:last-child { margin-bottom:0; }
@@ -286,7 +296,7 @@
 
     .dim { opacity:.35; }
     .sentence.table-ph { display:block; padding:12px 16px; margin:.6em 0; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.9em; font-style:italic; text-align:center; }
-    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.83rem; font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight:500; cursor:pointer; user-select:none; transition:background .15s; }
+    .refs-summary { display:flex; align-items:center; gap:8px; padding:10px 14px; margin:1.5em 0 .5em; background:var(--bg-sidebar); border-radius:var(--radius); color:var(--text-secondary); font-size:.83rem; font-family:var(--font-sans); font-weight:500; cursor:pointer; user-select:none; transition:background .15s; }
     .refs-summary:hover { background:var(--bg-hover); }
     .refs-summary svg { transition:transform .2s; flex-shrink:0; }
     .refs-summary.expanded svg { transform:rotate(90deg); }
@@ -340,7 +350,7 @@
     .tb-voice-select {
       background:transparent; color:var(--text-secondary);
       border:none; border-radius:.75rem; padding:4px 6px;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size:.78rem; cursor:pointer; outline:none;
+      font-family:var(--font-sans); font-size:.78rem; cursor:pointer; outline:none;
       transition:color .15s; max-width:130px;
     }
     .tb-voice-select:hover, .tb-voice-select:focus { color:var(--text-primary); }
@@ -357,7 +367,7 @@
     .speed-step-btn:active { transform:scale(.92); }
     /* Speed value display */
     .speed-val-display {
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.82rem; color:var(--accent);
+      font-family:var(--font-mono); font-size:.82rem; color:var(--accent);
       min-width:40px; text-align:center; white-space:nowrap;
       cursor:pointer; padding:3px 6px; border-radius:.5rem;
       transition:background .15s;
@@ -366,7 +376,7 @@
     /* Progress counter — fixed bottom-right */
     .sb-progress {
       position:fixed; bottom:24px; right:20px; z-index:90;
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.68rem;
+      font-family:var(--font-mono); font-size:.68rem;
       color:var(--text-secondary); white-space:nowrap;
       opacity:.55; pointer-events:none;
     }
@@ -385,7 +395,7 @@
     }
     #speed-preset-popup.open { display:flex; }
     .sp-preset {
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size:.76rem;
+      font-family:var(--font-mono); font-size:.76rem;
       color:var(--text-secondary); background:none; border:none;
       padding:5px 10px; border-radius:.5rem; cursor:pointer;
       text-align:center; white-space:nowrap;
@@ -1055,6 +1065,8 @@
   btnToc.addEventListener('click', () => {
     const collapsed = appSidebar.classList.toggle('collapsed');
     btnToc.classList.toggle('active', !collapsed);
+    // Mirror collapse state to body so --brand-pad shrinks for #banner / #model-progress.
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
   });
 
   // Filter changes → full reprocess; bionic → re-render only
@@ -1085,6 +1097,7 @@
   let kokoroWarm = false;
   let kokoroWarmStarted = false;
   let kokoroWarmTimer = null;
+  let userSkippedKokoro = false;
 
   function showModelProgress(text, percent) {
     modelProgress.style.display = '';
@@ -1136,7 +1149,8 @@
     } else if (type === 'ready') {
       setKokoroAvailable(true);
       hideModelProgress();
-      requestKokoroWarmup();
+      // If the user clicked "Skip" earlier, surface Kokoro silently — don't pop a warmup banner.
+      if (!userSkippedKokoro) requestKokoroWarmup();
     } else if (type === 'warmup-done') {
       if (kokoroWarmTimer) {
         clearTimeout(kokoroWarmTimer);
@@ -1155,7 +1169,8 @@
       }
       hideModelProgress();
       kokoroWarmStarted = false;
-      showInfo('Kokoro loaded, but warmup failed. First sentence may be slower.');
+      // If the user already opted out of Kokoro, don't surface a warmup banner.
+      if (!userSkippedKokoro) showInfo('Kokoro loaded, but warmup failed. First sentence may be slower.');
     } else if (type === 'tts-done') {
       const cb = _kokoroPending.get(e.data.id);
       if (cb) { _kokoroPending.delete(e.data.id); cb.resolve(e.data.blob); }
@@ -1165,7 +1180,8 @@
     }
   };
 
-  // Skip button — stop loading, use browser voice
+  // Skip button — drop the progress UI, route to browser voice, and remember the choice
+  // so the eventual `ready` message doesn't pop a warmup banner the user didn't ask for.
   $('model-progress-skip').addEventListener('click', () => {
     if (kokoroWarmTimer) {
       clearTimeout(kokoroWarmTimer);
@@ -1176,6 +1192,7 @@
     voiceSelect.value = 'webspeech';
     kokoroWarm = false;
     kokoroWarmStarted = false;
+    userSkippedKokoro = true;
   });
 
   function kokoroSynth(text, speed) {
@@ -1293,15 +1310,17 @@
   let currentUtterance = null; // for Web Speech API
 
   async function speakFrom(index) {
+    // Bump session up front so a queued table-ph timer or a stale fetch knows it's superseded.
+    const session = ++playSession;
     if (index < 0 || index >= sentences.length) { stopPlayback(true); return; }
     // Skip table placeholders — just highlight and auto-advance
     const sentEl = textContent.querySelector(`[data-index="${index}"]`);
     if (sentEl && sentEl.classList.contains('table-ph')) {
-      currentIndex = index; updateProgress(); highlightSentence(index);
-      setTimeout(() => { if (isPlaying) speakFrom(index + 1); }, 400);
+      currentIndex = index; isPlaying = true; isPaused = false;
+      updateUI(); updateProgress(); highlightSentence(index);
+      setTimeout(() => { if (isPlaying && session === playSession) speakFrom(index + 1); }, 400);
       return;
     }
-    const session = ++playSession;
     if (currentAudio) { currentAudio.pause(); currentAudio.src = ''; currentAudio = null; }
     if (currentUtterance) { speechSynthesis.cancel(); currentUtterance = null; }
     stopWordHighlight();
@@ -1493,7 +1512,7 @@
 
   voiceSelect.addEventListener('change', () => {
     updateSpeedControl();
-    revokeMemCache();
+    // Cache keys already include voice — no need to wipe other voices' entries.
     if (isPlaying || isPaused) {
       if (currentAudio) { currentAudio.pause(); currentAudio.src=''; currentAudio=null; }
       if (currentUtterance) { speechSynthesis.cancel(); currentUtterance=null; }
